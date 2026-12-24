@@ -85,27 +85,33 @@
                     </div>
                 </div>
 
-                <!-- Timer Hitung Mundur (120 / 150 / 180 Menit) -->
-                <div class="flex flex-wrap items-center gap-2.5 bg-black/25 border border-white/15 px-3.5 py-2 rounded-xl backdrop-blur-sm self-start xl:self-auto">
-                    <select id="timer-duration" onchange="changeTimerDuration()" class="bg-white/15 text-white text-[11px] font-semibold px-2 py-1 rounded-lg border border-white/20 outline-none cursor-pointer">
-                        <option value="120" class="text-slate-900">120 mnt</option>
-                        <option value="150" selected class="text-slate-900">150 mnt</option>
-                        <option value="180" class="text-slate-900">180 mnt</option>
-                    </select>
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
-                        <div class="font-mono text-lg sm:text-xl font-bold tracking-wider tabular-nums" id="timer-display">02:30:00</div>
+                <!-- Timer Hitung Mundur (120 / 150 / 180 Menit) + Indikator Simpan Otomatis -->
+                <div class="flex flex-col items-start xl:items-end gap-1.5">
+                    <div class="flex flex-wrap items-center gap-2.5 bg-black/25 border border-white/15 px-3.5 py-2 rounded-xl backdrop-blur-sm">
+                        <select id="timer-duration" onchange="changeTimerDuration()" class="bg-white/15 text-white text-[11px] font-semibold px-2 py-1 rounded-lg border border-white/20 outline-none cursor-pointer">
+                            <option value="120" class="text-slate-900">120 mnt</option>
+                            <option value="150" selected class="text-slate-900">150 mnt</option>
+                            <option value="180" class="text-slate-900">180 mnt</option>
+                        </select>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
+                            <div class="font-mono text-lg sm:text-xl font-bold tracking-wider tabular-nums" id="timer-display">02:30:00</div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button id="btn-timer-start" onclick="startTimer()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="play" class="w-3 h-3"></i> Mulai
+                            </button>
+                            <button id="btn-timer-pause" onclick="pauseTimer()" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="pause" class="w-3 h-3"></i> Jeda
+                            </button>
+                            <button onclick="resetTimer()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2 py-1 rounded-lg transition cursor-pointer" title="Reset Timer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button id="btn-timer-start" onclick="startTimer()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="play" class="w-3 h-3"></i> Mulai
-                        </button>
-                        <button id="btn-timer-pause" onclick="pauseTimer()" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="pause" class="w-3 h-3"></i> Jeda
-                        </button>
-                        <button onclick="resetTimer()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2 py-1 rounded-lg transition cursor-pointer" title="Reset Timer">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        </button>
+                    <div id="autosave-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200 bg-black/20 px-2.5 py-0.5 rounded-full border border-emerald-400/25">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="autosave-text">Tersimpan otomatis di browser</span>
                     </div>
                 </div>
             </div>
@@ -150,6 +156,8 @@
             <div class="grid grid-cols-2 gap-4 mt-3 text-sm">
                 <div>Nama Asesi: <strong id="print-asesi-nama">-</strong></div>
                 <div>NIM / No. Peserta: <strong id="print-asesi-nim">-</strong></div>
+                <div>Nama Asesor: <strong id="print-asesor-nama">-</strong></div>
+                <div>Tanggal Uji: <strong id="print-tanggal-uji">-</strong></div>
             </div>
         </div>
 
@@ -559,15 +567,19 @@
                     <div class="lg:col-span-5 space-y-3.5">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Proyek / Aplikasi</label>
-                            <input id="rm-title" type="text" oninput="renderReadmePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                            <input id="rm-title" type="text" oninput="saveReadmeInputs()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat Proyek</label>
-                            <textarea id="rm-desc" rows="3" oninput="renderReadmePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            <textarea id="rm-desc" rows="3" oninput="saveReadmeInputs()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penulis / Asesi</label>
-                            <input id="rm-author" type="text" oninput="renderReadmePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                            <input id="rm-author" type="text" oninput="saveReadmeInputs()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan / Cara Menjalankan</label>
+                            <textarea id="rm-notes" rows="2" oninput="saveReadmeInputs()" placeholder="Contoh: Jalankan XAMPP dan buka http://localhost/proyek/" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
                         <div class="flex gap-2 pt-2">
                             <button onclick="copyReadme()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
@@ -604,6 +616,17 @@
                         <button onclick="printReport()" class="no-print bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-2 cursor-pointer">
                             <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
                         </button>
+                    </div>
+                </div>
+                <!-- Meta Asesor & Tanggal Uji (Tersimpan Otomatis) -->
+                <div class="px-5 sm:px-6 py-4 bg-white border-b border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Asesor</label>
+                        <input id="input-asesor-nama" type="text" oninput="saveRubricMeta()" placeholder="Masukkan nama lengkap asesor..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Uji Kompetensi</label>
+                        <input id="input-tanggal-uji" type="date" oninput="saveRubricMeta()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-500">
                     </div>
                 </div>
                 <div class="overflow-x-auto">
@@ -650,7 +673,7 @@
     <!-- ==================== SCRIPT UTAMA ==================== -->
     <script>
         // ============================================================
-        // 1. MASTER DATA 3 SKEMA (JWP, JWD, JMP)
+        // 1. KONFIGURASI DATA 3 SKEMA SERTIFIKASI (JWP, JWD, JMP)
         // ============================================================
         const SCHEMES = {
             JWP: {
@@ -658,33 +681,34 @@
                 name: "Junior Web Programmer",
                 headerClass: "bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-700",
                 accentBtn: "bg-blue-700 text-white shadow-sm",
-                accentInactive: "bg-white text-slate-700 hover:bg-blue-50 border border-slate-200",
-                scenarioTitle: "Sistem Informasi Pembayaran Sekolah (SPP) & E-Commerce Mini",
-                scenarioDesc: "Bangun aplikasi web prosedural/terstruktur berbasis PHP Native + Bootstrap 5 tanpa database eksternal (menggunakan Array Multidimensional PHP) untuk mengelola transaksi SPP, seragam, buku, infak, serta rekapitulasi kas secara akurat.",
+                accentInactive: "bg-white text-slate-600 hover:bg-blue-50 border border-slate-200",
+                scenarioTitle: "Sistem Informasi Pembayaran Sekolah (SPP & Biaya Pendidikan)",
+                scenarioDesc: "Bangun aplikasi web prosedural berbasis PHP Native & Bootstrap 5 tanpa database eksternal (menggunakan Array Multidimensional) untuk membantu bagian Tata Usaha (TU) mencatat, memantau tagihan SPP, seragam, buku paket, infak, serta menampilkan rekapitulasi kas masuk secara akurat.",
                 tools: [
-                    "Visual Studio Code (ekstensi PHP Intelephense, Prettier)",
-                    "XAMPP / Laragon (Apache + PHP Native)",
-                    "Bootstrap 5 CSS & FontAwesome / Bootstrap Icons",
-                    "Web Browser modern (Chrome/Edge)"
+                    "Text Editor / IDE (Visual Studio Code / Sublime Text)",
+                    "Web Server Lokal (XAMPP / Laragon — Apache + PHP Native)",
+                    "Bootstrap 5 CSS & Bootstrap Icons / FontAwesome (CDN/Lokal)",
+                    "Web Browser modern (Chrome / Edge / Firefox)"
                 ],
                 deliverables: [
-                    "Aplikasi web responsif dengan navbar, form, tabel, dan widget summary",
-                    "Fungsi modular dengan penamaan camelCase & validasi input numerik",
-                    "Perbaikan bug (Syntax Error & Logic Error)",
-                    "Dokumentasi kode DocBlock & file README.md"
+                    "Halaman uji server awal (index.php) di http://localhost/uji_bnsp/",
+                    "Antarmuka responsif: Navbar, Widget Summary, Form Input, Tabel Tagihan & Badge Status",
+                    "Struktur data Array Multidimensional asosiatif & minimal 2 fungsi modular reusable",
+                    "Dokumentasi kode (DocBlock) serta file README.md lengkap",
+                    "Lembar kerja perbaikan 3 bug (Syntax & Logic Error)"
                 ],
                 units: [
-                    { code: "J.620100.004.02", title: "Menggunakan struktur data", kuk: "Array multidimensional asosiatif terdefinisi & dapat diakses tanpa error." },
-                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Form input, tabel data, navbar, dan summary card tampil rapi." },
-                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "XAMPP/Laragon aktif & file index.php berjalan di localhost." },
-                    { code: "J.620100.016.01", title: "Menulis kode sesuai guidelines & best practices", kuk: "Penamaan camelCase, indentasi 4 spasi, validasi is_numeric()." },
-                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur", kuk: "Percabangan, perulangan foreach, dan fungsi modular berjalan akurat." },
-                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "Bootstrap CSS & badge status (bg-success / bg-danger) terintegrasi." },
-                    { code: "J.620100.023.02", title: "Membuat dokumen kode program", kuk: "Komentar DocBlock (@param, @return) & README.md lengkap." },
-                    { code: "J.620100.025.02", title: "Melakukan debugging", kuk: "Mampu mengidentifikasi & memperbaiki syntax serta logic error." }
+                    { code: "J.620100.004.02", title: "Menggunakan struktur data", kuk: "Array multidimensional asosiatif untuk data siswa/produk tanpa database." },
+                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Navbar, form input, tabel tagihan, dan widget summary yang logis." },
+                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "VS Code & XAMPP/Laragon aktif serta proyek berjalan di localhost." },
+                    { code: "J.620100.016.01", title: "Menulis kode dengan prinsip sesuai guidelines dan best practices", kuk: "Penamaan camelCase, indentasi konsisten, validasi numerik & non-negatif." },
+                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur", kuk: "Percabangan (if/else), perulangan (foreach), dan modularisasi fungsi." },
+                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "Bootstrap 5 (grid, table, badge Hijau=Lunas, Merah=Tunggakan)." },
+                    { code: "J.620100.023.02", title: "Membuat dokumen kode program", kuk: "Komentar DocBlock (@param, @return) dan file README.md." },
+                    { code: "J.620100.025.02", title: "Melakukan debugging", kuk: "Identifikasi dan perbaikan Syntax Error serta Logic Error." }
                 ],
-                codeFile: "pembayaran_spp.php",
-                codeSubtitle: "Implementasi PHP Native terstruktur, Array Multidimensional, fungsi modular, dan validasi input.",
+                codeSubtitle: "Contoh implementasi PHP Native + Bootstrap 5 untuk modul pembayaran SPP sekolah.",
+                codeFile: "index.php",
                 codeContent: `<?php
 // Data Array Multidimensional Pembayaran Siswa
 $dataSiswa = [
@@ -695,297 +719,328 @@ $dataSiswa = [
 ];
 
 /**
- * Menghitung total pembayaran wajib siswa (tanpa infak sukarela)
- * @param array $siswa Record transaksi satu siswa
+ * Menghitung total pembayaran wajib seorang siswa (tanpa infak sukarela)
+ * @param array $siswa Data transaksi satu siswa
  * @return float Total pembayaran wajib
  */
-function hitungTotalBayarWajib(array $siswa): float {
-    $spp     = is_numeric($siswa['spp']) ? max(0, (float)$siswa['spp']) : 0;
-    $seragam = is_numeric($siswa['seragam']) ? max(0, (float)$siswa['seragam']) : 0;
-    $buku    = is_numeric($siswa['buku']) ? max(0, (float)$siswa['buku']) : 0;
-    return $spp + $seragam + $buku;
+function hitungTotalBayarWajib($siswa) {
+    $spp = is_numeric($siswa['spp']) ? (float)$siswa['spp'] : 0;
+    $seragam = is_numeric($siswa['seragam']) ? (float)$siswa['seragam'] : 0;
+    $buku = is_numeric($siswa['buku']) ? (float)$siswa['buku'] : 0;
+    return max(0, $spp) + max(0, $seragam) + max(0, $buku);
 }
 
 /**
  * Menentukan status pembayaran siswa
- * @param float $totalBayar Jumlah yang telah dibayarkan
+ * @param float $totalBayar Jumlah yang sudah dibayar
  * @param float $tagihan Total kewajiban tagihan
  * @return string 'LUNAS' atau 'TUNGGAKAN'
  */
-function cekStatusPembayaran(float $totalBayar, float $tagihan): string {
+function cekStatusPembayaran($totalBayar, $tagihan) {
     return ($totalBayar >= $tagihan) ? 'LUNAS' : 'TUNGGAKAN';
+}
+
+// Rekapitulasi Keuangan Sekolah
+$totalSPP = 0;
+$totalInfak = 0;
+foreach ($dataSiswa as $siswa) {
+    $totalSPP += $siswa['spp'];
+    $totalInfak += $siswa['infak'];
+    $bayarWajib = hitungTotalBayarWajib($siswa);
+    $status = cekStatusPembayaran($bayarWajib, $siswa['tagihan']);
+    $badgeClass = ($status === 'LUNAS') ? 'bg-success' : 'bg-danger';
+    echo "<tr>
+            <td>{$siswa['nisn']}</td>
+            <td>{$siswa['nama']}</td>
+            <td>Rp " . number_format($bayarWajib, 0, ',', '.') . "</td>
+            <td><span class='badge {$badgeClass}'>{$status}</span></td>
+          </tr>";
 }
 ?>`,
                 bestPractices: [
-                    "Gunakan penamaan variabel camelCase yang deskriptif ($nominalSPP, $totalTunggakan).",
-                    "Terapkan validasi is_numeric() dan max(0, ...) untuk mencegah nilai negatif.",
-                    "Pisahkan logika kalkulasi ke dalam fungsi terpisah agar mudah dirawat.",
-                    "Tambahkan komentar DocBlock di atas setiap fungsi utama."
+                    "Gunakan penamaan variabel deskriptif dengan format camelCase seperti $nominalSPP, $totalInfak, dan $bayarWajib.",
+                    "Validasi masukan angka menggunakan is_numeric() dan cegah nilai negatif dengan max(0, ...).",
+                    "Pisahkan logika perhitungan ke dalam fungsi modular lengkap dengan komentar DocBlock (@param & @return).",
+                    "Gunakan komponen pre-existing Bootstrap (table-striped, badge bg-success/bg-danger) agar UI konsisten."
                 ],
                 bugs: [
                     {
-                        id: "JWP-1", title: "Bug 1: Logika Status Tunggakan",
-                        snippet: "if ($sisa < 0) {\n    $tunggakanSiswa = $sisa;\n}",
-                        correctType: "Logic Error",
-                        keywords: ["> 0", ">0"],
-                        explanation: "Tunggakan terjadi saat sisa tagihan lebih besar dari nol (if ($sisa > 0))."
-                    },
-                    {
-                        id: "JWP-2", title: "Bug 2: Akumulasi Total Infak",
+                        id: "jwp-1",
+                        title: "BUG 1: Akumulasi Rekap Infak",
                         snippet: "foreach ($dataSiswa as $siswa) {\n    $totalInfak = $siswa['infak'];\n}",
                         correctType: "Logic Error",
                         keywords: ["+="],
-                        explanation: "Gunakan operator += agar nilai infak terakumulasi, bukan tertimpa."
+                        explanation: "Gunakan operator += ($totalInfak += $siswa['infak'];) agar nilai terakumulasi, bukan tertimpa data terakhir."
                     },
                     {
-                        id: "JWP-3", title: "Bug 3: Akhir Statement Return",
-                        snippet: "function getTotal($a, $b) {\n    return $a + $b\n}",
+                        id: "jwp-2",
+                        title: "BUG 2: Syarat Diskon Belanja",
+                        snippet: "if ($totalBelanja < 100000) {\n    return $totalBelanja * 0.10;\n}",
+                        correctType: "Logic Error",
+                        keywords: [">"],
+                        explanation: "Ubah operator menjadi > (if ($totalBelanja > 100000)) agar diskon 10% diberikan untuk belanja di atas Rp 100.000."
+                    },
+                    {
+                        id: "jwp-3",
+                        title: "BUG 3: Return Statement",
+                        snippet: "function hitungDiskon($total) {\n    return 0\n}",
                         correctType: "Syntax Error",
-                        keywords: [";"],
-                        explanation: "Kurang tanda titik koma (;) di akhir baris return $a + $b;."
+                        keywords: [";", "titik koma"],
+                        explanation: "Tambahkan tanda titik koma (;) di akhir pernyataan: return 0;."
                     }
                 ],
                 readmeDefaultTitle: "Sistem Informasi Pembayaran Sekolah (SPP)",
-                readmeDefaultDesc: "Aplikasi web berbasis PHP Native dan Bootstrap 5 untuk mencatat, memantau tagihan SPP, seragam, buku, dan infak sukarela siswa."
+                readmeDefaultDesc: "Aplikasi web berbasis PHP Native dan Bootstrap 5 untuk pencatatan tagihan SPP, seragam, buku, infak, dan rekapitulasi kas sekolah menggunakan struktur data Array Multidimensional."
             },
             JWD: {
                 code: "JWD",
                 name: "Junior Web Developer",
                 headerClass: "bg-gradient-to-r from-emerald-900 via-teal-800 to-emerald-700",
                 accentBtn: "bg-emerald-700 text-white shadow-sm",
-                accentInactive: "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-200",
-                scenarioTitle: "Platform Full-Stack Inventaris & RESTful API JSON",
-                scenarioDesc: "Kembangkan aplikasi web full-stack terintegrasi dengan database relasional (MySQL/PDO), arsitektur MVC/CRUD, autentikasi sesi (Session/Auth), keamanan web (Prepared Statement, XSS/CSRF), serta RESTful API JSON sederhana.",
+                accentInactive: "bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200",
+                scenarioTitle: "REST API & Manajemen Produk (CRUD MySQL + PDO)",
+                scenarioDesc: "Rancang dan implementasikan layanan web CRUD lengkap dengan database relasional MySQL menggunakan PDO Prepared Statement, autentikasi Bearer Token sederhana, serta response JSON terstandar untuk aplikasi frontend.",
                 tools: [
-                    "VS Code + PHP Native / Laravel + Composer",
-                    "MySQL / MariaDB (via XAMPP / Laragon / phpMyAdmin)",
-                    "Postman / Insomnia / REST Client untuk uji API JSON",
-                    "Bootstrap 5 / Tailwind CSS"
+                    "Visual Studio Code + Ekstensi REST Client / Postman",
+                    "XAMPP / Laragon (Apache, PHP 8+, MySQL/MariaDB)",
+                    "phpMyAdmin / DBeaver untuk manajemen skema database",
+                    "Git untuk version control"
                 ],
                 deliverables: [
-                    "Skema database relasional MySQL & koneksi PDO aman",
-                    "Endpoint REST API CRUD (GET, POST, PUT, DELETE) berformat JSON",
-                    "Proteksi Prepared Statement (anti SQLi) & htmlspecialchars (anti XSS)",
-                    "Autentikasi login berbasis Session/Token & dokumentasi API"
+                    "Skema tabel MySQL `produk` beserta data awal (seeding)",
+                    "Endpoint REST API GET, POST, PUT, DELETE dengan validasi JSON",
+                    "Implementasi keamanan PDO Prepared Statement & Bearer Auth",
+                    "Dokumentasi endpoint API di README.md"
                 ],
                 units: [
-                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Antarmuka form CRUD & tabel data responsif serta tervalidasi." },
-                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "Apache, PHP, MySQL, dan Postman siap digunakan." },
-                    { code: "J.620100.016.01", title: "Menulis kode sesuai guidelines & keamanan web", kuk: "Prepared Statement, sanitasi XSS, dan token CSRF diterapkan." },
-                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur / MVC", kuk: "Pemisahan koneksi, model/query, controller, dan view." },
-                    { code: "J.620100.018.02", title: "Mengimplementasikan akses basis data (CRUD)", kuk: "Operasi CREATE, READ, UPDATE, DELETE berjalan ke MySQL via PDO." },
-                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "PDO, JSON encoder, dan framework CSS terintegrasi." },
-                    { code: "J.620100.021.02", title: "Menerapkan autentikasi & sesi pengguna", kuk: "Login menggunakan password_hash() / password_verify() & session." },
-                    { code: "J.620100.023.02", title: "Membuat dokumen kode program & API", kuk: "Dokumentasi daftar endpoint API & cara instalasi database." },
-                    { code: "J.620100.025.02", title: "Melakukan debugging web & API", kuk: "Mampu mendiagnosis HTTP status code (400/401/500) & bug query." }
+                    { code: "J.620100.004.02", title: "Menggunakan struktur data", kuk: "Skema objek/array JSON untuk request dan response API." },
+                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Antarmuka CRUD & API Inspector yang responsif dan informatif." },
+                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "Konfigurasi Apache, PHP, MySQL, dan Postman berjalan baik." },
+                    { code: "J.620100.016.01", title: "Menulis kode dengan prinsip sesuai guidelines dan best practices", kuk: "PSR-12, prepared statement, serta kode status HTTP yang tepat." },
+                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur", kuk: "Pemisahan routing method, controller, dan koneksi database." },
+                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "Pemanfaatan ekstensi PDO dan header HTTP/JSON standar." },
+                    { code: "J.620100.023.02", title: "Membuat dokumen kode program", kuk: "Dokumentasi daftar endpoint, contoh payload, dan README.md." },
+                    { code: "J.620100.025.02", title: "Melakukan debugging", kuk: "Penanganan error HTTP 400/401/404 dan SQL Injection." }
                 ],
-                codeFile: "api_produk.php",
-                codeSubtitle: "Implementasi RESTful API JSON dengan PHP PDO, Prepared Statement, dan validasi keamanan.",
+                codeSubtitle: "Contoh endpoint PHP PDO REST API yang aman dari SQL Injection.",
+                codeFile: "api/produk.php",
                 codeContent: `<?php
-header('Content-Type: application/json; charset=utf-8');
-require_once 'config/database.php'; // Koneksi PDO $pdo
+header('Content-Type: application/json; charset=UTF-8');
 
 /**
- * Mengambil seluruh daftar produk dengan format JSON aman
+ * Mengambil seluruh data produk dari database
+ * @param PDO $pdo Koneksi database aktif
+ * @return array Daftar produk
  */
-$method = $_SERVER['REQUEST_METHOD'];
-
-if ($method === 'GET') {
+function getAllProduk(PDO $pdo): array {
     $stmt = $pdo->query("SELECT id, nama, kategori, harga, stok FROM produk ORDER BY id DESC");
-    echo json_encode([
-        'status' => 'success',
-        'data'   => $stmt->fetchAll(PDO::FETCH_ASSOC)
-    ]);
-    exit;
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-if ($method === 'POST') {
-    $input = json_decode(file_get_contents('php://input'), true);
-    $nama  = htmlspecialchars(trim($input['nama'] ?? ''), ENT_QUOTES, 'UTF-8');
-    $harga = filter_var($input['harga'] ?? 0, FILTER_VALIDATE_FLOAT);
-
-    if ($nama === '' || $harga === false || $harga < 0) {
-        http_response_code(400);
-        echo json_encode(['status' => 'error', 'message' => 'Input tidak valid']);
-        exit;
-    }
-
-    // Prepared Statement untuk mencegah SQL Injection
-    $stmt = $pdo->prepare("INSERT INTO produk (nama, harga) VALUES (:nama, :harga)");
-    $stmt->execute([':nama' => $nama, ':harga' => $harga]);
-
-    http_response_code(201);
-    echo json_encode(['status' => 'created', 'id' => $pdo->lastInsertId()]);
+/**
+ * Menambahkan produk baru dengan Prepared Statement
+ */
+function createProduk(PDO $pdo, array $payload): int {
+    $sql = "INSERT INTO produk (nama, kategori, harga, stok) VALUES (:nama, :kategori, :harga, :stok)";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':nama'     => trim($payload['nama']),
+        ':kategori' => trim($payload['kategori'] ?? 'Umum'),
+        ':harga'    => (float)$payload['harga'],
+        ':stok'     => (int)($payload['stok'] ?? 0)
+    ]);
+    return (int)$pdo->lastInsertId();
 }
 ?>`,
                 bestPractices: [
-                    "Selalu gunakan PDO Prepared Statement (:param) untuk mencegah SQL Injection.",
-                    "Gunakan htmlspecialchars() saat menampilkan input pengguna untuk mencegah XSS.",
-                    "Kembalikan HTTP Status Code yang tepat (200, 201, 400, 401, 404).",
-                    "Simpan password menggunakan password_hash() dan verifikasi dengan password_verify()."
+                    "Selalu gunakan PDO Prepared Statement (:nama, :harga) untuk mencegah serangan SQL Injection.",
+                    "Kembalikan HTTP Status Code yang akurat: 200 OK, 201 Created, 400 Bad Request, 401 Unauthorized.",
+                    "Lakukan validasi field wajib sebelum menjalankan query INSERT/UPDATE ke database.",
+                    "Sertakan header Content-Type: application/json di setiap response API."
                 ],
                 bugs: [
                     {
-                        id: "JWD-1", title: "Bug 1: Celah SQL Injection",
-                        snippet: "$sql = \"SELECT * FROM users WHERE email = '\" . $_GET['email'] . \"'\";\n$pdo->query($sql);",
+                        id: "jwd-1",
+                        title: "BUG 1: Query Rentan SQL Injection",
+                        snippet: "$sql = \"SELECT * FROM users WHERE email = '$email'\";",
                         correctType: "Security Flaw",
-                        keywords: ["prepare", "execute", ":email", "?"],
-                        explanation: "Harus menggunakan Prepared Statement ($pdo->prepare() dan execute()) agar aman dari SQL Injection."
+                        keywords: ["prepare", "placeholder", "?"],
+                        explanation: "Gunakan Prepared Statement ($pdo->prepare('SELECT * FROM users WHERE email = ?')) agar aman dari SQL Injection."
                     },
                     {
-                        id: "JWD-2", title: "Bug 2: Celah Cross-Site Scripting (XSS)",
-                        snippet: "echo \"<div>Halo, \" . $_POST['nama'] . \"</div>\";",
-                        correctType: "Security Flaw",
-                        keywords: ["htmlspecialchars", "strip_tags"],
-                        explanation: "Bungkus output dengan htmlspecialchars($_POST['nama'], ENT_QUOTES, 'UTF-8')."
-                    },
-                    {
-                        id: "JWD-3", title: "Bug 3: HTTP Status Code Salah",
-                        snippet: "if (!$tokenValid) {\n    http_response_code(200);\n    echo json_encode(['error' => 'Unauthorized']);\n}",
+                        id: "jwd-2",
+                        title: "BUG 2: JSON Encode Gagal Diparsing",
+                        snippet: "header('Content-Type: text/html');\necho json_encode($data);",
                         correctType: "Logic Error",
-                        keywords: ["401"],
-                        explanation: "Untuk request tanpa autentikasi valid, gunakan http_response_code(401)."
+                        keywords: ["application/json"],
+                        explanation: "Ubah header menjadi header('Content-Type: application/json'); agar klien mengenali format JSON."
+                    },
+                    {
+                        id: "jwd-3",
+                        title: "BUG 3: Kurang Tanda Tutup Kurung",
+                        snippet: "if (!isset($payload['nama']) {\n    http_response_code(400);\n}",
+                        correctType: "Syntax Error",
+                        keywords: ["))", "tutup kurung"],
+                        explanation: "Tambahkan tanda kurung tutup: if (!isset($payload['nama'])) {."
                     }
                 ],
-                readmeDefaultTitle: "Platform Inventaris & RESTful API JSON",
-                readmeDefaultDesc: "Aplikasi web full-stack berbasis PHP PDO + MySQL dengan fitur CRUD, autentikasi sesi, proteksi SQLi/XSS, dan endpoint RESTful API."
+                readmeDefaultTitle: "REST API Manajemen Produk (PHP PDO + MySQL)",
+                readmeDefaultDesc: "Layanan backend RESTful API dengan operasi CRUD lengkap, autentikasi Bearer Token, dan proteksi SQL Injection menggunakan PDO Prepared Statement."
             },
             JMP: {
                 code: "JMP",
                 name: "Junior Mobile Programmer",
                 headerClass: "bg-gradient-to-r from-violet-900 via-purple-800 to-violet-700",
                 accentBtn: "bg-violet-700 text-white shadow-sm",
-                accentInactive: "bg-white text-slate-700 hover:bg-violet-50 border border-slate-200",
-                scenarioTitle: "Aplikasi Mobile E-Attendance (Presensi & Riwayat Lokal)",
-                scenarioDesc: "Bangun aplikasi mobile responsif (Android Kotlin/Java atau Flutter/Dart) dengan navigasi antar layar (Login → Dashboard → Form Tambah → Riwayat), konsumsi REST API & parsing JSON, penyimpanan lokal (SQLite/SharedPreferences), serta debugging Logcat/DevTools.",
+                accentInactive: "bg-white text-slate-600 hover:bg-violet-50 border border-slate-200",
+                scenarioTitle: "Aplikasi E-Attendance Mobile (Auth, Form & SQLite Lokal)",
+                scenarioDesc: "Bangun aplikasi mobile lintas platform untuk pencatatan presensi harian karyawan/mahasiswa dengan fitur login (SharedPreferences), navigasi multi-layar, penyimpanan riwayat lokal (SQLite), serta pemantauan Logcat.",
                 tools: [
-                    "Android Studio (Kotlin/Java) atau VS Code (Flutter/Dart)",
-                    "Emulator Android / Perangkat Fisik (USB Debugging)",
-                    "Library HTTP Client (Retrofit / Dio / package:http)",
-                    "SQLite / SharedPreferences & Logcat / DevTools"
+                    "Android Studio / Visual Studio Code + Flutter SDK",
+                    "Emulator Android atau perangkat fisik (USB Debugging)",
+                    "SQLite (sqflite) & SharedPreferences",
+                    "DevTools / Logcat Console"
                 ],
                 deliverables: [
-                    "Layout responsif (XML/ConstraintLayout atau Flutter Widget)",
-                    "Navigasi multi-layar dengan pengiriman parameter (Intent/Navigator)",
-                    "Penyimpanan sesi & riwayat lokal (SharedPreferences/SQLite)",
-                    "Pemantauan error & event melalui Logcat/DevTools"
+                    "Layar Login dengan penyimpanan sesi SharedPreferences",
+                    "Layar Dashboard, Form Input Presensi, dan Riwayat ListView",
+                    "Persistensi data riwayat presensi ke SQLite lokal",
+                    "Dokumentasi arsitektur folder & panduan build di README.md"
                 ],
                 units: [
-                    { code: "J.620100.004.02", title: "Menggunakan struktur data & model JSON", kuk: "Class model data (fromJson/toJson) terdefinisi akurat." },
-                    { code: "J.620100.005.02", title: "Merancang & mengimplementasikan UI mobile", kuk: "Layout responsif di berbagai ukuran layar tanpa overflow." },
-                    { code: "J.620100.011.01", title: "Melakukan instalasi SDK & emulator mobile", kuk: "Android SDK/Flutter doctor sehat & emulator berjalan." },
-                    { code: "J.620100.016.01", title: "Menulis kode sesuai guidelines mobile", kuk: "Penamaan camelCase, pemisahan widget/screen & service." },
-                    { code: "J.620100.017.02", title: "Mengimplementasikan navigasi antar layar", kuk: "Intent / Navigator.push berjalan lancar membawa state." },
-                    { code: "J.620100.019.02", title: "Menggunakan library eksternal (HTTP/Storage)", kuk: "Retrofit/Dio & SharedPreferences terintegrasi dengan baik." },
-                    { code: "J.620100.020.02", title: "Mengelola penyimpanan lokal (SQLite/Prefs)", kuk: "Data sesi & riwayat tetap tersimpan saat app dibuka ulang." },
-                    { code: "J.620100.023.02", title: "Membuat dokumen kode program mobile", kuk: "Dokumentasi arsitektur folder & instruksi build APK." },
-                    { code: "J.620100.025.02", title: "Melakukan debugging Logcat / DevTools", kuk: "Mampu menangkap exception asinkron & menganalisis stack trace." }
+                    { code: "J.620100.004.02", title: "Menggunakan struktur data", kuk: "Model data & List/Map untuk riwayat presensi lokal." },
+                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Layout mobile responsif dengan Bottom Navigation Bar." },
+                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "Flutter/Android SDK dan emulator siap digunakan." },
+                    { code: "J.620100.016.01", title: "Menulis kode dengan prinsip sesuai guidelines dan best practices", kuk: "Pemisahan widget UI, state management, dan service lokal." },
+                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur", kuk: "Navigasi antar layar (pushNamed) dan validasi form." },
+                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "Integrasi package shared_preferences dan sqflite." },
+                    { code: "J.620100.023.02", title: "Membuat dokumen kode program", kuk: "Komentar fungsi DartDoc & panduan build di README.md." },
+                    { code: "J.620100.025.02", title: "Melakukan debugging", kuk: "Analisis Logcat, null safety, dan async/await error." }
                 ],
-                codeFile: "attendance_service.dart",
-                codeSubtitle: "Contoh layanan Flutter/Dart untuk konsumsi REST API JSON, penyimpanan lokal, dan logging.",
-                codeContent: `import 'dart:convert';
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+                codeSubtitle: "Contoh potongan kode Flutter/Dart untuk penyimpanan sesi & navigasi layar.",
+                codeFile: "lib/services/auth_service.dart",
+                codeContent: `import 'package:shared_preferences/shared_preferences.dart';
 
-/// Model data presensi harian
-class AttendanceRecord {
-  final String status;
-  final String note;
-  final String timestamp;
+/// Service autentikasi lokal menggunakan SharedPreferences
+class AuthService {
+  static const String _keyUser = 'active_user';
 
-  AttendanceRecord({required this.status, required this.note, required this.timestamp});
-
-  factory AttendanceRecord.fromJson(Map<String, dynamic> json) {
-    return AttendanceRecord(
-      status: json['status'] ?? 'Hadir',
-      note: json['note'] ?? '-',
-      timestamp: json['timestamp'] ?? '',
-    );
+  /// Menyimpan username sesi aktif
+  Future<void> saveSession(String username) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyUser, username.trim());
   }
-}
 
-/// Mengambil daftar riwayat presensi dari REST API
-Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
-  try {
-    final response = await http.get(Uri.parse(apiUrl));
-    if (response.statusCode == 200) {
-      final List<dynamic> decoded = jsonDecode(response.body);
-      return decoded.map((item) => AttendanceRecord.fromJson(item)).toList();
-    } else {
-      throw Exception('Gagal memuat data: HTTP \${response.statusCode}');
-    }
-  } catch (e) {
-    debugPrint('[ERROR] fetchHistory: \$e');
-    rethrow;
+  /// Mengambil username yang sedang login
+  Future<String?> getActiveUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyUser);
+  }
+
+  /// Menghapus sesi saat pengguna logout
+  Future<void> clearSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_keyUser);
   }
 }`,
                 bestPractices: [
-                    "Selalu gunakan try/catch pada operasi asinkron (Future/async-await) dan HTTP request.",
-                    "Tangani nilai null dengan null-safety (??, ?.) agar mencegah NullPointerException.",
-                    "Gunakan debugPrint() / Log.d() yang terstruktur untuk memudahkan inspeksi di Logcat.",
-                    "Pisahkan UI Screen dari layer Service API dan Model data."
+                    "Gunakan async/await dengan benar saat mengakses penyimpanan lokal (SharedPreferences / SQLite).",
+                    "Terapkan null safety (?) agar aplikasi tidak crash saat data sesi belum tersedia.",
+                    "Pisahkan logika bisnis/storage ke dalam folder lib/services/ terpisah dari widget UI.",
+                    "Manfaatkan Logcat / debugPrint untuk memantau perpindahan layar dan transaksi data."
                 ],
                 bugs: [
                     {
-                        id: "JMP-1", title: "Bug 1: Null Safety Crash",
-                        snippet: "String? userName = null;\nprint(userName!.length); // Crash saat runtime",
+                        id: "jmp-1",
+                        title: "BUG 1: Lupa Kata Kunci await",
+                        snippet: "final prefs = SharedPreferences.getInstance();\nprefs.setString('user', name);",
                         correctType: "Runtime Error",
-                        keywords: ["??", "?.length", "if"],
-                        explanation: "Gunakan null-aware operator (userName?.length ?? 0) bukan force unwrap (!)."
-                    },
-                    {
-                        id: "JMP-2", title: "Bug 2: Missing await pada Future",
-                        snippet: "Future<void> loadData() async {\n    final res = http.get(Uri.parse(url));\n    print(res.statusCode);\n}",
-                        correctType: "Syntax Error",
                         keywords: ["await"],
-                        explanation: "Tambahkan kata kunci 'await' sebelum http.get(...) agar res bertipe Response, bukan Future."
+                        explanation: "Tambahkan kata kunci await karena SharedPreferences.getInstance() mengembalikan Future."
                     },
                     {
-                        id: "JMP-3", title: "Bug 3: Key JSON Salah (Logic)",
-                        snippet: "// JSON: {\"full_name\": \"Budi\"}\nfinal nama = json['fullname'] ?? 'Anonim';",
-                        correctType: "Logic Error",
-                        keywords: ["full_name"],
-                        explanation: "Key JSON menggunakan underscore: json['full_name'], bukan 'fullname'."
+                        id: "jmp-2",
+                        title: "BUG 2: Navigasi Route Salah",
+                        snippet: "Navigator.pushNamed(context, '/dashbord');",
+                        correctType: "Runtime Error",
+                        keywords: ["dashboard"],
+                        explanation: "Perbaiki typo nama route menjadi '/dashboard' sesuai yang didaftarkan di MaterialApp."
+                    },
+                    {
+                        id: "jmp-3",
+                        title: "BUG 3: Kurang Titik Koma Dart",
+                        snippet: "return Text('Selamat Datang')",
+                        correctType: "Syntax Error",
+                        keywords: [";", "titik koma"],
+                        explanation: "Tambahkan tanda titik koma (;) di akhir pernyataan: return Text('Selamat Datang');."
                     }
                 ],
-                readmeDefaultTitle: "Aplikasi Mobile E-Attendance (Presensi)",
-                readmeDefaultDesc: "Aplikasi mobile lintas platform dengan navigasi multi-layar, penyimpanan lokal SharedPreferences/SQLite, konsumsi REST API JSON, dan pemantauan Logcat."
+                readmeDefaultTitle: "E-Attendance Mobile App (Flutter)",
+                readmeDefaultDesc: "Aplikasi mobile presensi harian dengan fitur login lokal (SharedPreferences), navigasi multi-layar, penyimpanan SQLite, dan pemantauan Logcat."
             }
         };
 
         // ============================================================
-        // 2. STATE APLIKASI & PERSISTENSI LOCALSTORAGE
+        // 2. STATE APLIKASI & PERSISTENSI LOCALSTORAGE (ALL STATE)
         // ============================================================
-        const STORAGE_KEY = "bnsp_multiskema_state_v1";
+        const STORAGE_KEY = "bnsp_multiskema_state_v2";
+
+        const defaultJwpData = [
+            { nisn: "0012345678", nama: "Ahmad Fauzi", kelas: "XII RPL 1", spp: 250000, seragam: 150000, buku: 100000, infak: 50000, tagihan: 500000 },
+            { nisn: "0012345679", nama: "Siti Aminah", kelas: "XII RPL 1", spp: 250000, seragam: 0, buku: 100000, infak: 25000, tagihan: 500000 }
+        ];
+        const defaultJwdDb = [
+            { id: 1, nama: "Laptop Dev Pro 14", kategori: "Hardware", harga: 8500000, stok: 5 },
+            { id: 2, nama: "Buku Panduan REST API", kategori: "Buku", harga: 95000, stok: 18 },
+            { id: 3, nama: "Mouse Ergonomis", kategori: "Aksesoris", harga: 150000, stok: 12 }
+        ];
+        const defaultJmpHistory = [
+            { status: "Hadir", note: "Kantor Pusat - GPS Valid", time: "2026-12-24 08:02:11" }
+        ];
 
         let state = {
             activeScheme: "JWP",
             activeTab: "ringkasan",
             asesiNama: "",
             asesiNim: "",
+            asesorNama: "",
+            tanggalUji: new Date().toISOString().slice(0, 10),
+            timer: {
+                durationMinutes: 150,
+                timeRemaining: 150 * 60,
+                isRunning: false,
+                lastUpdated: Date.now()
+            },
             unitChecks: { JWP: {}, JWD: {}, JMP: {} },
             rubric: { JWP: {}, JWD: {}, JMP: {} },
             rubricNotes: { JWP: {}, JWD: {}, JMP: {} },
-            debugAnswers: { JWP: {}, JWD: {}, JMP: {} }
+            debugAnswers: { JWP: {}, JWD: {}, JMP: {} },
+            debugResults: { JWP: {}, JWD: {}, JMP: {} },
+            readmeData: {
+                JWP: { title: "", desc: "", author: "", notes: "" },
+                JWD: { title: "", desc: "", author: "", notes: "" },
+                JMP: { title: "", desc: "", author: "", notes: "" }
+            },
+            sandbox: {
+                jwpData: JSON.parse(JSON.stringify(defaultJwpData)),
+                jwpFilter: "ALL",
+                jwdDb: JSON.parse(JSON.stringify(defaultJwdDb)),
+                jwdNextId: 4,
+                jmpUser: "Budi Santoso",
+                jmpScreen: "login",
+                jmpHistory: JSON.parse(JSON.stringify(defaultJmpHistory)),
+                jmpLogs: []
+            }
         };
 
-        // Data sementara Sandbox
-        let jwpData = [
-            { nisn: "0012345678", nama: "Ahmad Fauzi", kelas: "XII RPL 1", spp: 250000, seragam: 150000, buku: 100000, infak: 50000, tagihan: 500000 },
-            { nisn: "0012345679", nama: "Siti Aminah", kelas: "XII RPL 1", spp: 250000, seragam: 0, buku: 100000, infak: 25000, tagihan: 500000 }
-        ];
-        let jwdDb = [
-            { id: 1, nama: "Laptop Dev Pro 14", kategori: "Hardware", harga: 8500000, stok: 5 },
-            { id: 2, nama: "Buku Panduan REST API", kategori: "Buku", harga: 95000, stok: 18 },
-            { id: 3, nama: "Mouse Ergonomis", kategori: "Aksesoris", harga: 150000, stok: 12 }
-        ];
-        let jwdNextId = 4;
-        let jmpUser = "Budi Santoso";
-        let jmpHistory = [
-            { status: "Hadir", note: "Kantor Pusat - GPS Valid", time: "2026-12-24 08:02:11" }
-        ];
+        // Referensi cepat ke data sandbox di dalam state
+        let jwpData = state.sandbox.jwpData;
+        let jwdDb = state.sandbox.jwdDb;
+        let jwdNextId = state.sandbox.jwdNextId;
+        let jmpUser = state.sandbox.jmpUser;
+        let jmpHistory = state.sandbox.jmpHistory;
 
-        // Timer
+        // Timer interval handle
         let timerSeconds = 150 * 60;
         let timerInterval = null;
 
@@ -994,18 +1049,66 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    state = { ...state, ...parsed };
+                    state = {
+                        ...state,
+                        ...parsed,
+                        timer: { ...state.timer, ...(parsed.timer || {}) },
+                        unitChecks: { JWP: {}, JWD: {}, JMP: {}, ...(parsed.unitChecks || {}) },
+                        rubric: { JWP: {}, JWD: {}, JMP: {}, ...(parsed.rubric || {}) },
+                        rubricNotes: { JWP: {}, JWD: {}, JMP: {}, ...(parsed.rubricNotes || {}) },
+                        debugAnswers: { JWP: {}, JWD: {}, JMP: {}, ...(parsed.debugAnswers || {}) },
+                        debugResults: { JWP: {}, JWD: {}, JMP: {}, ...(parsed.debugResults || {}) },
+                        readmeData: {
+                            JWP: { title: "", desc: "", author: "", notes: "", ...(parsed.readmeData?.JWP || {}) },
+                            JWD: { title: "", desc: "", author: "", notes: "", ...(parsed.readmeData?.JWD || {}) },
+                            JMP: { title: "", desc: "", author: "", notes: "", ...(parsed.readmeData?.JMP || {}) }
+                        },
+                        sandbox: { ...state.sandbox, ...(parsed.sandbox || {}) }
+                    };
                 }
             } catch (e) {
                 console.warn("Gagal memuat localStorage:", e);
             }
+
+            // Sinkronkan referensi lokal dengan state.sandbox
+            jwpData = state.sandbox.jwpData;
+            jwdDb = state.sandbox.jwdDb;
+            jwdNextId = state.sandbox.jwdNextId;
+            jmpUser = state.sandbox.jmpUser;
+            jmpHistory = state.sandbox.jmpHistory;
+
+            // Pulihkan Timer & hitung selisih waktu jika sedang berjalan
+            timerSeconds = Number.isFinite(state.timer.timeRemaining) ? state.timer.timeRemaining : state.timer.durationMinutes * 60;
+            if (state.timer.isRunning && state.timer.lastUpdated) {
+                const elapsedSec = Math.floor((Date.now() - state.timer.lastUpdated) / 1000);
+                if (elapsedSec > 0) {
+                    timerSeconds = Math.max(0, timerSeconds - elapsedSec);
+                }
+            }
+            state.timer.timeRemaining = timerSeconds;
+            state.timer.lastUpdated = Date.now();
         }
 
-        function saveState() {
+        function saveState(silent = true) {
             try {
+                // Pastikan data sandbox terbaru selalu tersinkronisasi
+                state.sandbox.jwpData = jwpData;
+                state.sandbox.jwdDb = jwdDb;
+                state.sandbox.jwdNextId = jwdNextId;
+                state.sandbox.jmpUser = jmpUser;
+                state.sandbox.jmpHistory = jmpHistory;
+                state.timer.timeRemaining = timerSeconds;
+                state.timer.lastUpdated = Date.now();
+
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                const txt = document.getElementById("autosave-text");
+                if (txt) {
+                    const jam = new Date().toTimeString().slice(0, 8);
+                    txt.textContent = `Tersimpan otomatis (${jam})`;
+                }
             } catch (e) {
                 console.warn("Gagal menyimpan localStorage:", e);
+                if (!silent) showToast("Gagal menyimpan ke localStorage.", "error");
             }
         }
 
@@ -1044,7 +1147,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
         }
 
         // ============================================================
-        // 3. IDENTITAS & TIMER
+        // 3. IDENTITAS & TIMER AKURAT (PERSISTEN DI LOCALSTORAGE)
         // ============================================================
         function saveIdentity() {
             state.asesiNama = document.getElementById("input-asesi-nama").value;
@@ -1053,8 +1156,16 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             const rmAuthor = document.getElementById("rm-author");
             if (rmAuthor && state.asesiNama) {
                 rmAuthor.value = state.asesiNama;
+                state.readmeData[state.activeScheme].author = state.asesiNama;
+                saveState();
                 renderReadmePreview();
             }
+        }
+
+        function saveRubricMeta() {
+            state.asesorNama = document.getElementById("input-asesor-nama").value;
+            state.tanggalUji = document.getElementById("input-tanggal-uji").value;
+            saveState();
         }
 
         function updateTimerDisplay() {
@@ -1067,19 +1178,30 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
         function changeTimerDuration() {
             pauseTimer();
             const mins = Number(document.getElementById("timer-duration").value) || 150;
+            state.timer.durationMinutes = mins;
             timerSeconds = mins * 60;
+            state.timer.timeRemaining = timerSeconds;
+            saveState();
             updateTimerDisplay();
             showToast(`Durasi timer diatur ke ${mins} menit.`, "info");
         }
 
         function startTimer() {
             if (timerInterval) return;
+            if (timerSeconds <= 0) {
+                showToast("Timer sudah habis. Silakan reset timer.", "error");
+                return;
+            }
+            state.timer.isRunning = true;
+            state.timer.lastUpdated = Date.now();
+            saveState();
             document.getElementById("btn-timer-start").classList.add("hidden");
             document.getElementById("btn-timer-pause").classList.remove("hidden");
             timerInterval = setInterval(() => {
                 if (timerSeconds > 0) {
                     timerSeconds--;
                     updateTimerDisplay();
+                    saveState();
                 } else {
                     pauseTimer();
                     showToast("Waktu ujian telah habis!", "error");
@@ -1090,6 +1212,8 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
         function pauseTimer() {
             clearInterval(timerInterval);
             timerInterval = null;
+            state.timer.isRunning = false;
+            saveState();
             document.getElementById("btn-timer-pause").classList.add("hidden");
             document.getElementById("btn-timer-start").classList.remove("hidden");
         }
@@ -1147,10 +1271,10 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                     b.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-white/85 hover:bg-white/10 cursor-pointer";
                 }
             });
-
-            // Identitas
+            // Identitas & Timer
             document.getElementById("input-asesi-nama").value = state.asesiNama;
             document.getElementById("input-asesi-nim").value = state.asesiNim;
+            document.getElementById("timer-duration").value = String(state.timer.durationMinutes || 150);
 
             // Render Tab Aktif & Konten Tiap Modul
             renderRingkasan();
@@ -1222,7 +1346,13 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
 
         // JWP SPP Sandbox
         function jwpRender() {
-            const filter = document.getElementById("jwp-filter").value;
+            const filterEl = document.getElementById("jwp-filter");
+            if (state.sandbox.jwpFilter && filterEl.value !== state.sandbox.jwpFilter) {
+                filterEl.value = state.sandbox.jwpFilter;
+            }
+            const filter = filterEl.value;
+            state.sandbox.jwpFilter = filter;
+            saveState();
             let tSpp = 0, tLain = 0, tInfak = 0, tTunggakan = 0;
             const tbody = document.getElementById("jwp-table-body");
             tbody.innerHTML = "";
@@ -1272,6 +1402,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             });
             e.target.reset();
             document.getElementById("jwp-tagihan").value = 500000;
+            saveState();
             jwpRender();
             showToast("Transaksi SPP ditambahkan!", "success");
         }
@@ -1338,6 +1469,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                 }
                 const newItem = { id: jwdNextId++, nama: payload.nama, kategori: payload.kategori || "Umum", harga: Number(payload.harga), stok: Number(payload.stok || 0) };
                 jwdDb.push(newItem);
+                saveState();
                 jwdRenderDb();
                 jwdSetResponse(201, "Created", { status: "created", data: newItem });
                 showToast("POST /api/v1/produk → 201 Created");
@@ -1348,6 +1480,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                     return;
                 }
                 jwdDb[idx] = { ...jwdDb[idx], ...payload };
+                saveState();
                 jwdRenderDb();
                 jwdSetResponse(200, "OK", { status: "updated", data: jwdDb[idx] });
                 showToast("PUT /api/v1/produk → 200 OK");
@@ -1358,6 +1491,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                     jwdSetResponse(400, "Not Found", { status: "error", message: "ID tidak ditemukan untuk dihapus." });
                     return;
                 }
+                saveState();
                 jwdRenderDb();
                 jwdSetResponse(200, "OK", { status: "deleted", deleted_id: payload.id });
                 showToast("DELETE /api/v1/produk → 200 OK");
@@ -1366,12 +1500,13 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
 
         function jwdQuickDelete(id) {
             jwdDb = jwdDb.filter(r => r.id !== id);
+            saveState();
             jwdRenderDb();
             jwdSetResponse(200, "OK", { status: "deleted", deleted_id: id });
         }
 
         // JMP Smartphone + Logcat Sandbox
-        function jmpLog(level, msg) {
+        function jmpLog(level, msg, persist = true) {
             const box = document.getElementById("jmp-logcat");
             const time = new Date().toTimeString().slice(0, 8);
             const color = level === "INFO" ? "text-emerald-400" : level === "WARN" ? "text-amber-400" : "text-sky-400";
@@ -1379,14 +1514,39 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             line.innerHTML = `<span class="text-slate-500">${time}</span> <span class="${color} font-bold">[${level}]</span> ${msg}`;
             box.appendChild(line);
             box.scrollTop = box.scrollHeight;
+            if (persist) {
+                state.sandbox.jmpLogs.push({ time, level, msg });
+                if (state.sandbox.jmpLogs.length > 50) state.sandbox.jmpLogs.shift();
+                saveState();
+            }
+        }
+
+        function jmpRenderSavedLogs() {
+            const box = document.getElementById("jmp-logcat");
+            box.innerHTML = "";
+            if (!state.sandbox.jmpLogs || state.sandbox.jmpLogs.length === 0) {
+                jmpLog("INFO", "E-Attendance Mobile Simulator siap dijalankan.");
+                return;
+            }
+            state.sandbox.jmpLogs.forEach(entry => {
+                const color = entry.level === "INFO" ? "text-emerald-400" : entry.level === "WARN" ? "text-amber-400" : "text-sky-400";
+                const line = document.createElement("div");
+                line.innerHTML = `<span class="text-slate-500">${entry.time}</span> <span class="${color} font-bold">[${entry.level}]</span> ${entry.msg}`;
+                box.appendChild(line);
+            });
+            box.scrollTop = box.scrollHeight;
         }
 
         function jmpClearLog() {
+            state.sandbox.jmpLogs = [];
+            saveState();
             document.getElementById("jmp-logcat").innerHTML = "";
             jmpLog("DEBUG", "Logcat dibersihkan.");
         }
 
         function jmpNavigate(screen) {
+            state.sandbox.jmpScreen = screen;
+            saveState();
             ["login", "dashboard", "form", "history"].forEach(s => {
                 document.getElementById(`jmp-screen-${s}`).classList.toggle("hidden", s !== screen);
             });
@@ -1397,7 +1557,9 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
 
         function jmpDoLogin() {
             jmpUser = document.getElementById("jmp-login-user").value.trim() || "Pengguna";
+            state.sandbox.jmpUser = jmpUser;
             document.getElementById("jmp-dash-user").textContent = jmpUser;
+            saveState();
             jmpLog("INFO", `SharedPreferences.setString('user', '${jmpUser}')`);
             jmpNavigate("dashboard");
         }
@@ -1413,6 +1575,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             const time = new Date().toISOString().replace("T", " ").slice(0, 19);
             jmpHistory.unshift({ status, note, time });
             document.getElementById("jmp-form-note").value = "";
+            saveState();
             jmpLog("INFO", `SQLite INSERT presensi: {status: '${status}', note: '${note}'}`);
             jmpRenderHistory();
             jmpNavigate("history");
@@ -1454,14 +1617,27 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             const sc = SCHEMES[state.activeScheme];
             document.getElementById("debug-subtitle").textContent = `Temukan & perbaiki 3 skenario bug pada skema ${sc.name} (${sc.code}).`;
             const saved = state.debugAnswers[state.activeScheme] || {};
+            const results = state.debugResults[state.activeScheme] || {};
+            let score = 0;
 
             document.getElementById("debug-scenarios-container").innerHTML = sc.bugs.map((b, i) => {
                 const ans = saved[b.id] || { type: "", fix: "" };
+                const res = results[b.id];
+                let statusCls = "px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold";
+                let statusTxt = "Belum dicek";
+                if (res === true) {
+                    score++;
+                    statusCls = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold";
+                    statusTxt = "✓ Benar";
+                } else if (res === false) {
+                    statusCls = "px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold";
+                    statusTxt = "✗ Perlu dicek";
+                }
                 return `
                 <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
                     <div class="bg-slate-800 px-4 py-2 flex items-center justify-between text-xs">
                         <span class="font-bold text-rose-300 font-mono">${b.title}</span>
-                        <span id="dbg-status-${i}" class="px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold">Belum dicek</span>
+                        <span id="dbg-status-${i}" class="${statusCls}">${statusTxt}</span>
                     </div>
                     <pre class="p-3.5 bg-slate-900 text-rose-200 font-mono text-xs overflow-x-auto"><code>${b.snippet.replace(/</g, "&lt;")}</code></pre>
                     <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50/70">
@@ -1479,7 +1655,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                     </div>
                 </div>`;
             }).join("");
-            document.getElementById("debug-score-badge").textContent = "0 / 3";
+            document.getElementById("debug-score-badge").textContent = `${score} / 3`;
         }
 
         function saveDebugInput(bugId, i) {
@@ -1493,6 +1669,7 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
 
         function checkDebugAnswers() {
             const sc = SCHEMES[state.activeScheme];
+            if (!state.debugResults[state.activeScheme]) state.debugResults[state.activeScheme] = {};
             let score = 0;
             sc.bugs.forEach((b, i) => {
                 const t = document.getElementById(`dbg-type-${i}`).value;
@@ -1500,12 +1677,14 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
                 const typeOk = t === b.correctType;
                 const fixOk = b.keywords.some(kw => f.includes(kw.toLowerCase()));
                 const ok = typeOk && fixOk;
+                state.debugResults[state.activeScheme][b.id] = ok;
                 if (ok) score++;
 
                 const badge = document.getElementById(`dbg-status-${i}`);
                 badge.className = ok ? "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold" : "px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold";
                 badge.textContent = ok ? "✓ Benar" : "✗ Perlu dicek";
             });
+            saveState();
             document.getElementById("debug-score-badge").textContent = `${score} / 3`;
             showToast(`Skor Debugging ${sc.code}: ${score} / 3`, score === 3 ? "success" : "info");
         }
@@ -1513,16 +1692,30 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
         function toggleDebugKeys() {
             const sc = SCHEMES[state.activeScheme];
             sc.bugs.forEach((_, i) => {
-                document.getElementById(`dbg-key-${i}`).classList.toggle("hidden");
+                const el = document.getElementById(`dbg-key-${i}`);
+                if (el) el.classList.toggle("hidden");
             });
         }
 
-        // Generator README.md
+        // Generator README.md (tersimpan per skema di localStorage)
         function renderReadmeDefaults() {
             const sc = SCHEMES[state.activeScheme];
-            document.getElementById("rm-title").value = sc.readmeDefaultTitle;
-            document.getElementById("rm-desc").value = sc.readmeDefaultDesc;
-            document.getElementById("rm-author").value = state.asesiNama || "Nama Asesi";
+            const saved = state.readmeData[state.activeScheme] || {};
+            document.getElementById("rm-title").value = saved.title || sc.readmeDefaultTitle;
+            document.getElementById("rm-desc").value = saved.desc || sc.readmeDefaultDesc;
+            document.getElementById("rm-author").value = saved.author || state.asesiNama || "Nama Asesi";
+            document.getElementById("rm-notes").value = saved.notes || "";
+            renderReadmePreview();
+        }
+
+        function saveReadmeInputs() {
+            state.readmeData[state.activeScheme] = {
+                title: document.getElementById("rm-title").value,
+                desc: document.getElementById("rm-desc").value,
+                author: document.getElementById("rm-author").value,
+                notes: document.getElementById("rm-notes").value
+            };
+            saveState();
             renderReadmePreview();
         }
 
@@ -1531,7 +1724,9 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             const title = document.getElementById("rm-title").value || sc.readmeDefaultTitle;
             const desc = document.getElementById("rm-desc").value || sc.readmeDefaultDesc;
             const author = document.getElementById("rm-author").value || "Asesi BNSP";
-            return `# ${title}\n\n**Skema Sertifikasi:** ${sc.name} (${sc.code})\n**Disusun oleh:** ${author}\n\n## Deskripsi Proyek\n${desc}\n\n## Teknologi & Tools\n${sc.tools.map(t => `- ${t}`).join("\n")}\n\n## Target Luaran (Deliverables)\n${sc.deliverables.map(d => `- ${d}`).join("\n")}\n\n## File Utama\n- \`${sc.codeFile}\` — Implementasi modul utama sesuai standar best practices.\n- \`README.md\` — Dokumentasi teknis proyek.\n`;
+            const notes = document.getElementById("rm-notes").value.trim();
+            const notesSection = notes ? `\n## Catatan Tambahan\n${notes}\n` : "";
+            return `# ${title}\n\n**Skema Sertifikasi:** ${sc.name} (${sc.code})\n**Disusun oleh:** ${author}\n\n## Deskripsi Proyek\n${desc}\n\n## Teknologi & Tools\n${sc.tools.map(t => `- ${t}`).join("\n")}\n\n## Target Luaran (Deliverables)\n${sc.deliverables.map(d => `- ${d}`).join("\n")}\n\n## File Utama\n- \`${sc.codeFile}\` — Implementasi modul utama sesuai standar best practices.\n- \`README.md\` — Dokumentasi teknis proyek.\n${notesSection}`;
         }
 
         function renderReadmePreview() {
@@ -1559,6 +1754,8 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
         function renderRubric() {
             const sc = SCHEMES[state.activeScheme];
             document.getElementById("rubric-subtitle").textContent = `Ceklis evaluasi ${sc.units.length} Unit Kompetensi untuk skema ${sc.name} (${sc.code}).`;
+            document.getElementById("input-asesor-nama").value = state.asesorNama || "";
+            document.getElementById("input-tanggal-uji").value = state.tanggalUji || "";
             const marks = state.rubric[state.activeScheme] || {};
             const notes = state.rubricNotes[state.activeScheme] || {};
 
@@ -1633,6 +1830,8 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
             document.getElementById("print-scheme-name").textContent = `${sc.name} (${sc.code})`;
             document.getElementById("print-asesi-nama").textContent = state.asesiNama || "-";
             document.getElementById("print-asesi-nim").textContent = state.asesiNim || "-";
+            document.getElementById("print-asesor-nama").textContent = state.asesorNama || "-";
+            document.getElementById("print-tanggal-uji").textContent = state.tanggalUji || "-";
             window.print();
         }
 
@@ -1654,8 +1853,18 @@ Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
         window.onload = function () {
             loadState();
             updateTimerDisplay();
-            jmpLog("INFO", "E-Attendance Mobile Simulator siap dijalankan.");
+            jmpRenderSavedLogs();
+            document.getElementById("jmp-dash-user").textContent = jmpUser;
             renderAll();
+            // Pulihkan layar terakhir mockup HP JMP
+            ["login", "dashboard", "form", "history"].forEach(s => {
+                document.getElementById(`jmp-screen-${s}`).classList.toggle("hidden", s !== (state.sandbox.jmpScreen || "login"));
+            });
+            document.getElementById("jmp-screen-indicator").textContent = (state.sandbox.jmpScreen || "login").toUpperCase();
+            // Lanjutkan timer otomatis jika sebelumnya sedang berjalan
+            if (state.timer.isRunning && timerSeconds > 0) {
+                startTimer();
+            }
         };
     </script>
 </body>
