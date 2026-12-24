@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Ujian Sertifikasi BNSP Multi-Skema (FR.IA.02)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Print styling khusus untuk Cetak Laporan PDF Rubrik Asesor */
+        @media print {
+            body { background: #ffffff !important; color: #000000 !important; }
+            header, nav, footer, .no-print, #toast-container { display: none !important; }
+            #tab-panel-rubrik { display: block !important; }
+            .print-only { display: block !important; }
+            .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Sticky Multi-Skema -->
+    <header id="app-header" class="bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-700 text-white shadow-lg sticky top-0 z-40 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <!-- Baris Atas: Judul, Identitas Asesi, dan Timer -->
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+                <!-- Judul & Badge -->
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20 shrink-0">
+                        <i data-lucide="award" class="w-6 h-6 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                            <span class="text-[11px] font-bold tracking-wider uppercase bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded">FR.IA.02 • TPD</span>
+                            <span id="header-scheme-badge" class="text-[11px] font-semibold text-white/90 bg-white/15 px-2 py-0.5 rounded">Junior Web Programmer</span>
+                        </div>
+                        <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">
+                            Simulasi Ujian Sertifikasi BNSP Multi-Skema
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Identitas Asesi (Editable & Auto-save) -->
+                <div class="flex flex-wrap items-center gap-2 bg-black/20 border border-white/15 px-3 py-2 rounded-xl backdrop-blur-sm">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="user" class="w-4 h-4 text-white/70"></i>
+                        <input id="input-asesi-nama" type="text" placeholder="Nama Asesi..." oninput="saveIdentity()" class="bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder-white/60 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-white/10 outline-none w-36 sm:w-44 transition">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="hash" class="w-3.5 h-3.5 text-white/70"></i>
+                        <input id="input-asesi-nim" type="text" placeholder="NIM / No. Peserta..." oninput="saveIdentity()" class="bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder-white/60 text-xs font-mono px-2.5 py-1.5 rounded-lg border border-white/10 outline-none w-32 sm:w-36 transition">
+                    </div>
+                </div>
+
+                <!-- Timer Hitung Mundur (120 / 150 / 180 Menit) -->
+                <div class="flex flex-wrap items-center gap-2.5 bg-black/25 border border-white/15 px-3.5 py-2 rounded-xl backdrop-blur-sm self-start xl:self-auto">
+                    <select id="timer-duration" onchange="changeTimerDuration()" class="bg-white/15 text-white text-[11px] font-semibold px-2 py-1 rounded-lg border border-white/20 outline-none cursor-pointer">
+                        <option value="120" class="text-slate-900">120 mnt</option>
+                        <option value="150" selected class="text-slate-900">150 mnt</option>
+                        <option value="180" class="text-slate-900">180 mnt</option>
+                    </select>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
+                        <div class="font-mono text-lg sm:text-xl font-bold tracking-wider tabular-nums" id="timer-display">02:30:00</div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button id="btn-timer-start" onclick="startTimer()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="play" class="w-3 h-3"></i> Mulai
+                        </button>
+                        <button id="btn-timer-pause" onclick="pauseTimer()" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="pause" class="w-3 h-3"></i> Jeda
+                        </button>
+                        <button onclick="resetTimer()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2 py-1 rounded-lg transition cursor-pointer" title="Reset Timer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris Bawah: Switcher 3 Skema & Progress Bar -->
+            <div class="mt-3 pt-3 border-t border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Switcher 3 Skema Utama -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-black/20 p-1 rounded-xl border border-white/10">
+                    <button onclick="switchScheme('JWP')" id="scheme-btn-JWP" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-blue-800 shadow cursor-pointer">
+                        <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Junior Web Programmer (JWP)
+                    </button>
+                    <button onclick="switchScheme('JWD')" id="scheme-btn-JWD" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-white/85 hover:bg-white/10 cursor-pointer">
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i> Junior Web Developer (JWD)
+                    </button>
+                    <button onclick="switchScheme('JMP')" id="scheme-btn-JMP" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-white/85 hover:bg-white/10 cursor-pointer">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Junior Mobile Programmer (JMP)
+                    </button>
+                </div>
+
+                <!-- Progress Bar Keseluruhan (Per Skema Aktif) -->
+                <div class="flex items-center gap-3 w-full lg:w-80">
+                    <div class="flex items-center gap-1.5 text-[11px] font-medium text-white/90 shrink-0">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i>
+                        <span>Progres: <strong id="progress-text">0/8</strong></span>
+                    </div>
+                    <div class="w-full bg-black/30 rounded-full h-2 overflow-hidden border border-white/10">
+                        <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="progress-percent" class="text-xs font-bold font-mono text-emerald-300 w-9 text-right">0%</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+        <!-- Header Khusus Cetak (Print-only) -->
+        <div class="hidden print-only mb-6 border-b-2 border-slate-800 pb-4">
+            <h1 class="text-2xl font-bold text-slate-900">LAPORAN HASIL ASESMEN PRAKTIK DEMONSTRASI (FR.IA.02)</h1>
+            <p class="text-sm text-slate-600 mt-1">Skema Sertifikasi: <strong id="print-scheme-name"></strong></p>
+            <div class="grid grid-cols-2 gap-4 mt-3 text-sm">
+                <div>Nama Asesi: <strong id="print-asesi-nama">-</strong></div>
+                <div>NIM / No. Peserta: <strong id="print-asesi-nim">-</strong></div>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Modular (6 Tab) -->
+        <nav class="no-print flex overflow-x-auto gap-2 pb-2 mb-6 no-scrollbar" aria-label="Navigasi Modul">
+            <button onclick="switchTab('ringkasan')" id="tab-btn-ringkasan" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer shadow-sm">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Ringkasan & Skenario
+            </button>
+            <button onclick="switchTab('sandbox')" id="tab-btn-sandbox" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                <i data-lucide="play-square" class="w-4 h-4"></i> Simulator Interaktif
+            </button>
+            <button onclick="switchTab('kode')" id="tab-btn-kode" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                <i data-lucide="code" class="w-4 h-4"></i> Referensi Kode & Best Practices
+            </button>
+            <button onclick="switchTab('debug')" id="tab-btn-debug" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                <i data-lucide="bug" class="w-4 h-4"></i> Lab Debugging
+            </button>
+            <button onclick="switchTab('readme')" id="tab-btn-readme" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Generator README.md
+            </button>
+            <button onclick="switchTab('rubrik')" id="tab-btn-rubrik" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer ml-auto">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i> Rubrik Asesor (FR.IA.02)
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: RINGKASAN & SKENARIO ==================== -->
+        <section id="tab-panel-ringkasan" class="fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div id="ringkasan-banner" class="p-6 border-b border-slate-100 bg-slate-50/70">
+                    <!-- Di-render dinamis -->
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Alokasi Waktu & Tools -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">
+                                <i data-lucide="wrench" class="w-4 h-4 text-slate-600"></i> Teknologi & Tools Wajib
+                            </h4>
+                            <ul id="ringkasan-tools" class="text-sm text-slate-700 space-y-1.5 list-disc pl-5"></ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">
+                                <i data-lucide="target" class="w-4 h-4 text-slate-600"></i> Target Luaran Praktik (Deliverables)
+                            </h4>
+                            <ul id="ringkasan-deliverables" class="text-sm text-slate-700 space-y-1.5 list-disc pl-5"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Ceklis Unit Kompetensi -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="list-checks" class="w-5 h-5 text-slate-700"></i> Ceklis Persiapan Unit Kompetensi (FR.IA.02)
+                            </h4>
+                            <span class="text-xs font-medium text-slate-500">Centang unit yang telah selesai dikerjakan</span>
+                        </div>
+                        <div id="ringkasan-units-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SIMULATOR INTERAKTIF (LIVE SANDBOX) ==================== -->
+        <section id="tab-panel-sandbox" class="hidden fade-in space-y-6">
+            <!-- Sandbox JWP: Sistem Pembayaran Sekolah (SPP) & E-Commerce Mini -->
+            <div id="sandbox-JWP" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden">
+                    <div class="bg-blue-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-300"></i>
+                            <span class="font-bold text-sm">Live Sandbox JWP — Sistem Informasi Pembayaran Sekolah (SPP)</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="bg-white/15 px-2.5 py-1 rounded-full">Array Multidimensional & Rekapitulasi</span>
+                        </div>
+                    </div>
+                    <div class="p-5 bg-slate-50/70 space-y-5">
+                        <!-- Summary Cards -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <p class="text-xs font-medium text-slate-500">Total Kas SPP</p>
+                                <p id="jwp-sum-spp" class="text-lg font-bold text-blue-700 mt-1">Rp 0</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <p class="text-xs font-medium text-slate-500">Total Seragam & Buku</p>
+                                <p id="jwp-sum-lain" class="text-lg font-bold text-indigo-600 mt-1">Rp 0</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <p class="text-xs font-medium text-slate-500">Total Infak Sukarela</p>
+                                <p id="jwp-sum-infak" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <p class="text-xs font-medium text-slate-500">Total Tunggakan</p>
+                                <p id="jwp-sum-tunggakan" class="text-lg font-bold text-rose-600 mt-1">Rp 0</p>
+                            </div>
+                        </div>
+
+                        <!-- Form Input Transaksi -->
+                        <form onsubmit="jwpAddTransaction(event)" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i> Tambah Data Transaksi Siswa
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <input id="jwp-nisn" type="text" required placeholder="NISN (mis. 0012345680)" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                                <input id="jwp-nama" type="text" required placeholder="Nama Lengkap Siswa" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                                <select id="jwp-kelas" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="XII RPL 1">XII RPL 1</option>
+                                    <option value="XII RPL 2">XII RPL 2</option>
+                                    <option value="XI TKJ 1">XI TKJ 1</option>
+                                </select>
+                                <input id="jwp-tagihan" type="number" value="500000" min="0" required placeholder="Tagihan Wajib (Rp)" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                                <input id="jwp-spp" type="number" value="250000" min="0" required placeholder="Bayar SPP" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                                <input id="jwp-seragam" type="number" value="150000" min="0" required placeholder="Bayar Seragam" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                                <input id="jwp-buku" type="number" value="100000" min="0" required placeholder="Bayar Buku" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                                <input id="jwp-infak" type="number" value="50000" min="0" required placeholder="Infak" class="px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="font-semibold text-slate-600">Filter Status:</span>
+                                    <select id="jwp-filter" onchange="jwpRender()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+                                        <option value="ALL">Semua</option>
+                                        <option value="LUNAS">LUNAS</option>
+                                        <option value="TUNGGAKAN">TUNGGAKAN</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Simpan Transaksi
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Tabel Transaksi -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-700 font-semibold text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">NISN</th>
+                                        <th class="px-4 py-3">Nama Siswa</th>
+                                        <th class="px-4 py-3">Kelas</th>
+                                        <th class="px-4 py-3 text-right">Bayar Wajib</th>
+                                        <th class="px-4 py-3 text-right">Infak</th>
+                                        <th class="px-4 py-3 text-right">Sisa Tagihan</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jwp-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sandbox JWD: CRUD Database & REST API Inspector Mini -->
+            <div id="sandbox-JWD" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 overflow-hidden">
+                    <div class="bg-emerald-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="database" class="w-5 h-5 text-amber-300"></i>
+                            <span class="font-bold text-sm">Live Sandbox JWD — CRUD Database & REST API Inspector</span>
+                        </div>
+                        <span class="text-xs bg-white/15 px-2.5 py-1 rounded-full">Simulasi PDO + JSON API + Auth Token</span>
+                    </div>
+                    <div class="p-5 bg-slate-50/70 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Panel Request Builder (Kiri) -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-slate-900">REST API Request Builder</h4>
+                                    <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+                                        <input id="jwd-auth-toggle" type="checkbox" checked class="rounded text-emerald-600"> Auth Bearer Token
+                                    </label>
+                                </div>
+                                <div class="flex gap-2">
+                                    <select id="jwd-method" onchange="jwdUpdatePayloadTemplate()" class="px-3 py-2 text-sm font-mono font-bold border border-slate-300 rounded-lg bg-slate-50 outline-none">
+                                        <option value="GET">GET</option>
+                                        <option value="POST">POST</option>
+                                        <option value="PUT">PUT</option>
+                                        <option value="DELETE">DELETE</option>
+                                    </select>
+                                    <input id="jwd-endpoint" type="text" value="/api/v1/produk" class="flex-1 px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">JSON Request Body (untuk POST / PUT)</label>
+                                    <textarea id="jwd-body" rows="5" class="w-full p-2.5 text-xs font-mono bg-slate-900 text-emerald-300 rounded-lg border border-slate-700 outline-none"></textarea>
+                                </div>
+                                <button onclick="jwdSendRequest()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <i data-lucide="send" class="w-4 h-4"></i> Kirim Request API
+                                </button>
+                            </div>
+
+                            <!-- Response Viewer -->
+                            <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+                                <div class="bg-slate-800 px-3.5 py-2 flex items-center justify-between text-xs font-mono">
+                                    <span class="text-slate-300 font-semibold">Response JSON</span>
+                                    <span id="jwd-status-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">HTTP 200 OK</span>
+                                </div>
+                                <pre class="p-3.5 text-xs font-mono text-slate-100 overflow-x-auto max-h-56"><code id="jwd-response-output">{
+  "status": "ready",
+  "message": "Tekan 'Kirim Request API' untuk menguji endpoint."
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- Panel Database Table Live (Kanan) -->
+                        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="table" class="w-4 h-4 text-emerald-600"></i> Tabel MySQL: <code class="font-mono text-emerald-700">produk</code>
+                                </h4>
+                                <span id="jwd-row-count" class="text-xs font-medium text-slate-500">0 record</span>
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-slate-100 text-slate-700 text-xs font-semibold uppercase">
+                                        <tr>
+                                            <th class="px-4 py-2.5 w-14">ID</th>
+                                            <th class="px-4 py-2.5">Nama Produk</th>
+                                            <th class="px-4 py-2.5">Kategori</th>
+                                            <th class="px-4 py-2.5 text-right">Harga</th>
+                                            <th class="px-4 py-2.5 text-center">Stok</th>
+                                            <th class="px-4 py-2.5 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="jwd-db-table" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sandbox JMP: Mockup Frame Smartphone + Logcat Viewer -->
+            <div id="sandbox-JMP" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-violet-200 overflow-hidden">
+                    <div class="bg-violet-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="smartphone" class="w-5 h-5 text-amber-300"></i>
+                            <span class="font-bold text-sm">Live Sandbox JMP — Mockup Mobile App & Logcat Console</span>
+                        </div>
+                        <span class="text-xs bg-white/15 px-2.5 py-1 rounded-full">Navigasi Layar • Local State • Logcat</span>
+                    </div>
+                    <div class="p-6 bg-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Frame Smartphone -->
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="w-[300px] bg-slate-900 rounded-[2.5rem] p-3 shadow-2xl border-4 border-slate-700">
+                                <!-- Notch -->
+                                <div class="w-28 h-5 bg-slate-800 rounded-b-xl mx-auto mb-2"></div>
+                                <!-- Layar HP -->
+                                <div class="bg-white rounded-[1.75rem] h-[490px] overflow-hidden flex flex-col">
+                                    <!-- Status Bar -->
+                                    <div class="bg-violet-700 text-white px-4 py-2 flex items-center justify-between text-[11px] font-medium">
+                                        <span>E-Attendance Mobile</span>
+                                        <span id="jmp-screen-indicator">Login</span>
+                                    </div>
+                                    <!-- Konten Layar Dinamis -->
+                                    <div class="flex-1 overflow-y-auto p-4" id="jmp-phone-body">
+                                        <!-- Layar 1: Login -->
+                                        <div id="jmp-screen-login" class="h-full flex flex-col justify-center space-y-4">
+                                            <div class="text-center">
+                                                <div class="w-14 h-14 bg-violet-100 text-violet-700 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                                                    <i data-lucide="fingerprint" class="w-8 h-8"></i>
+                                                </div>
+                                                <h4 class="font-bold text-slate-900">Masuk Presensi</h4>
+                                                <p class="text-[11px] text-slate-500">Simulasi SharedPreferences & Auth</p>
+                                            </div>
+                                            <input id="jmp-login-user" type="text" value="budi.santoso" placeholder="Username" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-violet-500">
+                                            <input id="jmp-login-pass" type="password" value="123456" placeholder="Password" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-violet-500">
+                                            <button onclick="jmpDoLogin()" class="w-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer transition">MASUK KE DASHBOARD</button>
+                                        </div>
+
+                                        <!-- Layar 2: Dashboard -->
+                                        <div id="jmp-screen-dashboard" class="hidden space-y-3">
+                                            <div class="bg-violet-50 border border-violet-200 rounded-xl p-3">
+                                                <p class="text-[11px] text-violet-700 font-medium">Halo,</p>
+                                                <p id="jmp-dash-user" class="text-sm font-bold text-slate-900">Budi Santoso</p>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2 text-center">
+                                                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                                                    <div class="text-lg font-extrabold text-emerald-700" id="jmp-count-hadir">1</div>
+                                                    <div class="text-[10px] font-semibold text-emerald-600">Hadir</div>
+                                                </div>
+                                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                                                    <div class="text-lg font-extrabold text-amber-700" id="jmp-count-izin">0</div>
+                                                    <div class="text-[10px] font-semibold text-amber-600">Izin/Sakit</div>
+                                                </div>
+                                            </div>
+                                            <button onclick="jmpNavigate('form')" class="w-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5">
+                                                <i data-lucide="plus" class="w-4 h-4"></i> Catat Presensi Baru
+                                            </button>
+                                            <button onclick="jmpNavigate('history')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5">
+                                                <i data-lucide="history" class="w-4 h-4"></i> Lihat Riwayat
+                                            </button>
+                                        </div>
+
+                                        <!-- Layar 3: Form Tambah -->
+                                        <div id="jmp-screen-form" class="hidden space-y-3">
+                                            <h4 class="font-bold text-sm text-slate-900">Form Presensi Harian</h4>
+                                            <select id="jmp-form-status" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                                                <option value="Hadir">Hadir (Check-in)</option>
+                                                <option value="Izin">Izin</option>
+                                                <option value="Sakit">Sakit</option>
+                                            </select>
+                                            <textarea id="jmp-form-note" rows="3" placeholder="Catatan lokasi / keterangan..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none"></textarea>
+                                            <button onclick="jmpSubmitAttendance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer">SIMPAN KE SQLITE LOKAL</button>
+                                            <button onclick="jmpNavigate('dashboard')" class="w-full bg-slate-100 text-slate-700 text-xs font-semibold py-2 rounded-xl cursor-pointer">Batal</button>
+                                        </div>
+
+                                        <!-- Layar 4: Riwayat -->
+                                        <div id="jmp-screen-history" class="hidden space-y-2">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <h4 class="font-bold text-sm text-slate-900">Riwayat Presensi</h4>
+                                                <button onclick="jmpNavigate('dashboard')" class="text-[11px] font-bold text-violet-700 cursor-pointer">Kembali</button>
+                                            </div>
+                                            <div id="jmp-history-list" class="space-y-2"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Bottom Navigation Bar HP -->
+                                    <div class="border-t border-slate-200 bg-slate-50 px-4 py-2 flex justify-around text-[10px] font-semibold text-slate-500">
+                                        <button onclick="jmpNavigate('dashboard')" class="hover:text-violet-700 flex flex-col items-center cursor-pointer"><i data-lucide="home" class="w-4 h-4"></i>Home</button>
+                                        <button onclick="jmpNavigate('form')" class="hover:text-violet-700 flex flex-col items-center cursor-pointer"><i data-lucide="plus-circle" class="w-4 h-4"></i>Input</button>
+                                        <button onclick="jmpNavigate('history')" class="hover:text-violet-700 flex flex-col items-center cursor-pointer"><i data-lucide="list" class="w-4 h-4"></i>Riwayat</button>
+                                        <button onclick="jmpLogout()" class="hover:text-rose-600 flex flex-col items-center cursor-pointer"><i data-lucide="log-out" class="w-4 h-4"></i>Keluar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini Logcat / Console Viewer -->
+                        <div class="lg:col-span-7 bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg flex flex-col h-[530px]">
+                            <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2 text-xs font-mono font-semibold text-violet-300">
+                                    <i data-lucide="terminal" class="w-4 h-4"></i>
+                                    <span>Logcat / Flutter DevTools Console</span>
+                                </div>
+                                <button onclick="jmpClearLog()" class="text-[11px] bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded cursor-pointer">Bersihkan Log</button>
+                            </div>
+                            <div id="jmp-logcat" class="flex-1 p-4 font-mono text-xs space-y-1.5 overflow-y-auto text-slate-200"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: REFERENSI KODE & BEST PRACTICES ==================== -->
+        <section id="tab-panel-kode" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Referensi Kode & Best Practices</h3>
+                        <p id="kode-subtitle" class="text-sm text-slate-600 mt-0.5"></p>
+                    </div>
+                    <button onclick="copyReferenceCode()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer self-start sm:self-auto">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Salin Kode Lengkap
+                    </button>
+                </div>
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-900">
+                        <div class="bg-slate-800 px-4 py-2 text-xs font-mono text-slate-300 font-semibold" id="kode-filename"></div>
+                        <pre class="p-4 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto leading-relaxed"><code id="kode-content"></code></pre>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Poin Best Practices Utama
+                        </h4>
+                        <ul id="kode-best-practices" class="text-sm text-slate-700 space-y-1.5 list-disc pl-5"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: LAB DEBUGGING INTERAKTIF (9 BUG) ==================== -->
+        <section id="tab-panel-debug" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Lab Debugging Interaktif (3 Bug per Skema)</h3>
+                        <p id="debug-subtitle" class="text-sm text-slate-600 mt-0.5"></p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase text-slate-500">Skor Lab:</span>
+                        <span id="debug-score-badge" class="px-3 py-1 rounded-full text-sm font-extrabold bg-slate-200 text-slate-700">0 / 3</span>
+                    </div>
+                </div>
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div id="debug-scenarios-container" class="space-y-5"></div>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="checkDebugAnswers()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="check-check" class="w-4 h-4"></i> Periksa Jawaban
+                        </button>
+                        <button onclick="toggleDebugKeys()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold px-5 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer border border-slate-300">
+                            <i data-lucide="key-round" class="w-4 h-4"></i> Tampilkan / Sembunyikan Kunci Jawaban
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: GENERATOR DOKUMENTASI README.md ==================== -->
+        <section id="tab-panel-readme" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/70">
+                    <h3 class="text-xl font-bold text-slate-900">Generator Dokumentasi Teknis (README.md)</h3>
+                    <p class="text-sm text-slate-600 mt-0.5">Ubah formulir di bawah untuk menghasilkan dokumentasi <code class="font-mono">README.md</code> otomatis sesuai skema aktif.</p>
+                </div>
+                <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Form Konfigurasi -->
+                    <div class="lg:col-span-5 space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Proyek / Aplikasi</label>
+                            <input id="rm-title" type="text" oninput="renderReadmePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat Proyek</label>
+                            <textarea id="rm-desc" rows="3" oninput="renderReadmePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penulis / Asesi</label>
+                            <input id="rm-author" type="text" oninput="renderReadmePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="copyReadme()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Salin README.md
+                            </button>
+                            <button onclick="downloadReadme()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i> Unduh File
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Preview Markdown -->
+                    <div class="lg:col-span-7 bg-slate-900 rounded-xl border border-slate-800 overflow-hidden flex flex-col">
+                        <div class="bg-slate-800 px-4 py-2 text-xs font-mono text-slate-300 font-semibold">README.md</div>
+                        <pre class="p-4 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto flex-1 leading-relaxed"><code id="rm-preview"></code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: RUBRIK PENILAIAN ASESOR (FR.IA.02) ==================== -->
+        <section id="tab-panel-rubrik" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Rubrik Penilaian Asesor (FR.IA.02)</h3>
+                        <p id="rubric-subtitle" class="text-sm text-slate-600 mt-0.5"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div id="rubric-summary-card" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-center min-w-[190px]">
+                            <div class="text-[10px] font-bold uppercase text-slate-500">Rekomendasi Akhir</div>
+                            <div id="rubric-final-status" class="text-base font-extrabold text-slate-700">BELUM LENGKAP</div>
+                            <div id="rubric-score-text" class="text-[11px] font-mono text-slate-500">0% • 0/0 dinilai</div>
+                        </div>
+                        <button onclick="printReport()" class="no-print bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-700 text-xs font-semibold uppercase">
+                            <tr>
+                                <th class="px-4 py-3 w-12 text-center">No</th>
+                                <th class="px-4 py-3 w-40">Kode Unit</th>
+                                <th class="px-4 py-3">Unit Kompetensi & Indikator (KUK)</th>
+                                <th class="px-4 py-3 w-52">Catatan Asesor</th>
+                                <th class="px-4 py-3 w-36 text-center">Keputusan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rubric-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>Simulasi Ujian Sertifikasi BNSP Multi-Skema (JWP • JWD • JMP) — Dokumen Acuan FR.IA.02</span>
+            <button onclick="confirmResetAll()" class="text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1.5 cursor-pointer bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition border border-rose-200">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Reset Semua Data Lokal
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL KONFIRMASI RESET (pengganti confirm()) ==================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h4 class="text-lg font-bold text-slate-900">Reset Semua Data Lokal?</h4>
+            <p class="text-sm text-slate-600">Seluruh progres ceklis, nama asesi, jawaban debugging, dan penilaian asesor yang tersimpan di <code class="font-mono">localStorage</code> akan dihapus.</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+                <button onclick="executeResetAll()" class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl cursor-pointer">Ya, Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT UTAMA ==================== -->
+    <script>
+        // ============================================================
+        // 1. MASTER DATA 3 SKEMA (JWP, JWD, JMP)
+        // ============================================================
+        const SCHEMES = {
+            JWP: {
+                code: "JWP",
+                name: "Junior Web Programmer",
+                headerClass: "bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-700",
+                accentBtn: "bg-blue-700 text-white shadow-sm",
+                accentInactive: "bg-white text-slate-700 hover:bg-blue-50 border border-slate-200",
+                scenarioTitle: "Sistem Informasi Pembayaran Sekolah (SPP) & E-Commerce Mini",
+                scenarioDesc: "Bangun aplikasi web prosedural/terstruktur berbasis PHP Native + Bootstrap 5 tanpa database eksternal (menggunakan Array Multidimensional PHP) untuk mengelola transaksi SPP, seragam, buku, infak, serta rekapitulasi kas secara akurat.",
+                tools: [
+                    "Visual Studio Code (ekstensi PHP Intelephense, Prettier)",
+                    "XAMPP / Laragon (Apache + PHP Native)",
+                    "Bootstrap 5 CSS & FontAwesome / Bootstrap Icons",
+                    "Web Browser modern (Chrome/Edge)"
+                ],
+                deliverables: [
+                    "Aplikasi web responsif dengan navbar, form, tabel, dan widget summary",
+                    "Fungsi modular dengan penamaan camelCase & validasi input numerik",
+                    "Perbaikan bug (Syntax Error & Logic Error)",
+                    "Dokumentasi kode DocBlock & file README.md"
+                ],
+                units: [
+                    { code: "J.620100.004.02", title: "Menggunakan struktur data", kuk: "Array multidimensional asosiatif terdefinisi & dapat diakses tanpa error." },
+                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Form input, tabel data, navbar, dan summary card tampil rapi." },
+                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "XAMPP/Laragon aktif & file index.php berjalan di localhost." },
+                    { code: "J.620100.016.01", title: "Menulis kode sesuai guidelines & best practices", kuk: "Penamaan camelCase, indentasi 4 spasi, validasi is_numeric()." },
+                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur", kuk: "Percabangan, perulangan foreach, dan fungsi modular berjalan akurat." },
+                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "Bootstrap CSS & badge status (bg-success / bg-danger) terintegrasi." },
+                    { code: "J.620100.023.02", title: "Membuat dokumen kode program", kuk: "Komentar DocBlock (@param, @return) & README.md lengkap." },
+                    { code: "J.620100.025.02", title: "Melakukan debugging", kuk: "Mampu mengidentifikasi & memperbaiki syntax serta logic error." }
+                ],
+                codeFile: "pembayaran_spp.php",
+                codeSubtitle: "Implementasi PHP Native terstruktur, Array Multidimensional, fungsi modular, dan validasi input.",
+                codeContent: `<?php
+// Data Array Multidimensional Pembayaran Siswa
+$dataSiswa = [
+    ["nisn" => "0012345678", "nama" => "Ahmad Fauzi", "kelas" => "XII RPL 1",
+     "spp" => 250000, "seragam" => 150000, "buku" => 100000, "infak" => 50000, "tagihan" => 500000],
+    ["nisn" => "0012345679", "nama" => "Siti Aminah", "kelas" => "XII RPL 1",
+     "spp" => 250000, "seragam" => 0, "buku" => 100000, "infak" => 25000, "tagihan" => 500000]
+];
+
+/**
+ * Menghitung total pembayaran wajib siswa (tanpa infak sukarela)
+ * @param array $siswa Record transaksi satu siswa
+ * @return float Total pembayaran wajib
+ */
+function hitungTotalBayarWajib(array $siswa): float {
+    $spp     = is_numeric($siswa['spp']) ? max(0, (float)$siswa['spp']) : 0;
+    $seragam = is_numeric($siswa['seragam']) ? max(0, (float)$siswa['seragam']) : 0;
+    $buku    = is_numeric($siswa['buku']) ? max(0, (float)$siswa['buku']) : 0;
+    return $spp + $seragam + $buku;
+}
+
+/**
+ * Menentukan status pembayaran siswa
+ * @param float $totalBayar Jumlah yang telah dibayarkan
+ * @param float $tagihan Total kewajiban tagihan
+ * @return string 'LUNAS' atau 'TUNGGAKAN'
+ */
+function cekStatusPembayaran(float $totalBayar, float $tagihan): string {
+    return ($totalBayar >= $tagihan) ? 'LUNAS' : 'TUNGGAKAN';
+}
+?>`,
+                bestPractices: [
+                    "Gunakan penamaan variabel camelCase yang deskriptif ($nominalSPP, $totalTunggakan).",
+                    "Terapkan validasi is_numeric() dan max(0, ...) untuk mencegah nilai negatif.",
+                    "Pisahkan logika kalkulasi ke dalam fungsi terpisah agar mudah dirawat.",
+                    "Tambahkan komentar DocBlock di atas setiap fungsi utama."
+                ],
+                bugs: [
+                    {
+                        id: "JWP-1", title: "Bug 1: Logika Status Tunggakan",
+                        snippet: "if ($sisa < 0) {\n    $tunggakanSiswa = $sisa;\n}",
+                        correctType: "Logic Error",
+                        keywords: ["> 0", ">0"],
+                        explanation: "Tunggakan terjadi saat sisa tagihan lebih besar dari nol (if ($sisa > 0))."
+                    },
+                    {
+                        id: "JWP-2", title: "Bug 2: Akumulasi Total Infak",
+                        snippet: "foreach ($dataSiswa as $siswa) {\n    $totalInfak = $siswa['infak'];\n}",
+                        correctType: "Logic Error",
+                        keywords: ["+="],
+                        explanation: "Gunakan operator += agar nilai infak terakumulasi, bukan tertimpa."
+                    },
+                    {
+                        id: "JWP-3", title: "Bug 3: Akhir Statement Return",
+                        snippet: "function getTotal($a, $b) {\n    return $a + $b\n}",
+                        correctType: "Syntax Error",
+                        keywords: [";"],
+                        explanation: "Kurang tanda titik koma (;) di akhir baris return $a + $b;."
+                    }
+                ],
+                readmeDefaultTitle: "Sistem Informasi Pembayaran Sekolah (SPP)",
+                readmeDefaultDesc: "Aplikasi web berbasis PHP Native dan Bootstrap 5 untuk mencatat, memantau tagihan SPP, seragam, buku, dan infak sukarela siswa."
+            },
+            JWD: {
+                code: "JWD",
+                name: "Junior Web Developer",
+                headerClass: "bg-gradient-to-r from-emerald-900 via-teal-800 to-emerald-700",
+                accentBtn: "bg-emerald-700 text-white shadow-sm",
+                accentInactive: "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-200",
+                scenarioTitle: "Platform Full-Stack Inventaris & RESTful API JSON",
+                scenarioDesc: "Kembangkan aplikasi web full-stack terintegrasi dengan database relasional (MySQL/PDO), arsitektur MVC/CRUD, autentikasi sesi (Session/Auth), keamanan web (Prepared Statement, XSS/CSRF), serta RESTful API JSON sederhana.",
+                tools: [
+                    "VS Code + PHP Native / Laravel + Composer",
+                    "MySQL / MariaDB (via XAMPP / Laragon / phpMyAdmin)",
+                    "Postman / Insomnia / REST Client untuk uji API JSON",
+                    "Bootstrap 5 / Tailwind CSS"
+                ],
+                deliverables: [
+                    "Skema database relasional MySQL & koneksi PDO aman",
+                    "Endpoint REST API CRUD (GET, POST, PUT, DELETE) berformat JSON",
+                    "Proteksi Prepared Statement (anti SQLi) & htmlspecialchars (anti XSS)",
+                    "Autentikasi login berbasis Session/Token & dokumentasi API"
+                ],
+                units: [
+                    { code: "J.620100.005.02", title: "Mengimplementasikan user interface", kuk: "Antarmuka form CRUD & tabel data responsif serta tervalidasi." },
+                    { code: "J.620100.011.01", title: "Melakukan instalasi software tools pemrograman", kuk: "Apache, PHP, MySQL, dan Postman siap digunakan." },
+                    { code: "J.620100.016.01", title: "Menulis kode sesuai guidelines & keamanan web", kuk: "Prepared Statement, sanitasi XSS, dan token CSRF diterapkan." },
+                    { code: "J.620100.017.02", title: "Mengimplementasikan pemrograman terstruktur / MVC", kuk: "Pemisahan koneksi, model/query, controller, dan view." },
+                    { code: "J.620100.018.02", title: "Mengimplementasikan akses basis data (CRUD)", kuk: "Operasi CREATE, READ, UPDATE, DELETE berjalan ke MySQL via PDO." },
+                    { code: "J.620100.019.02", title: "Menggunakan library atau komponen pre-existing", kuk: "PDO, JSON encoder, dan framework CSS terintegrasi." },
+                    { code: "J.620100.021.02", title: "Menerapkan autentikasi & sesi pengguna", kuk: "Login menggunakan password_hash() / password_verify() & session." },
+                    { code: "J.620100.023.02", title: "Membuat dokumen kode program & API", kuk: "Dokumentasi daftar endpoint API & cara instalasi database." },
+                    { code: "J.620100.025.02", title: "Melakukan debugging web & API", kuk: "Mampu mendiagnosis HTTP status code (400/401/500) & bug query." }
+                ],
+                codeFile: "api_produk.php",
+                codeSubtitle: "Implementasi RESTful API JSON dengan PHP PDO, Prepared Statement, dan validasi keamanan.",
+                codeContent: `<?php
+header('Content-Type: application/json; charset=utf-8');
+require_once 'config/database.php'; // Koneksi PDO $pdo
+
+/**
+ * Mengambil seluruh daftar produk dengan format JSON aman
+ */
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'GET') {
+    $stmt = $pdo->query("SELECT id, nama, kategori, harga, stok FROM produk ORDER BY id DESC");
+    echo json_encode([
+        'status' => 'success',
+        'data'   => $stmt->fetchAll(PDO::FETCH_ASSOC)
+    ]);
+    exit;
+}
+
+if ($method === 'POST') {
+    $input = json_decode(file_get_contents('php://input'), true);
+    $nama  = htmlspecialchars(trim($input['nama'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $harga = filter_var($input['harga'] ?? 0, FILTER_VALIDATE_FLOAT);
+
+    if ($nama === '' || $harga === false || $harga < 0) {
+        http_response_code(400);
+        echo json_encode(['status' => 'error', 'message' => 'Input tidak valid']);
+        exit;
+    }
+
+    // Prepared Statement untuk mencegah SQL Injection
+    $stmt = $pdo->prepare("INSERT INTO produk (nama, harga) VALUES (:nama, :harga)");
+    $stmt->execute([':nama' => $nama, ':harga' => $harga]);
+
+    http_response_code(201);
+    echo json_encode(['status' => 'created', 'id' => $pdo->lastInsertId()]);
+}
+?>`,
+                bestPractices: [
+                    "Selalu gunakan PDO Prepared Statement (:param) untuk mencegah SQL Injection.",
+                    "Gunakan htmlspecialchars() saat menampilkan input pengguna untuk mencegah XSS.",
+                    "Kembalikan HTTP Status Code yang tepat (200, 201, 400, 401, 404).",
+                    "Simpan password menggunakan password_hash() dan verifikasi dengan password_verify()."
+                ],
+                bugs: [
+                    {
+                        id: "JWD-1", title: "Bug 1: Celah SQL Injection",
+                        snippet: "$sql = \"SELECT * FROM users WHERE email = '\" . $_GET['email'] . \"'\";\n$pdo->query($sql);",
+                        correctType: "Security Flaw",
+                        keywords: ["prepare", "execute", ":email", "?"],
+                        explanation: "Harus menggunakan Prepared Statement ($pdo->prepare() dan execute()) agar aman dari SQL Injection."
+                    },
+                    {
+                        id: "JWD-2", title: "Bug 2: Celah Cross-Site Scripting (XSS)",
+                        snippet: "echo \"<div>Halo, \" . $_POST['nama'] . \"</div>\";",
+                        correctType: "Security Flaw",
+                        keywords: ["htmlspecialchars", "strip_tags"],
+                        explanation: "Bungkus output dengan htmlspecialchars($_POST['nama'], ENT_QUOTES, 'UTF-8')."
+                    },
+                    {
+                        id: "JWD-3", title: "Bug 3: HTTP Status Code Salah",
+                        snippet: "if (!$tokenValid) {\n    http_response_code(200);\n    echo json_encode(['error' => 'Unauthorized']);\n}",
+                        correctType: "Logic Error",
+                        keywords: ["401"],
+                        explanation: "Untuk request tanpa autentikasi valid, gunakan http_response_code(401)."
+                    }
+                ],
+                readmeDefaultTitle: "Platform Inventaris & RESTful API JSON",
+                readmeDefaultDesc: "Aplikasi web full-stack berbasis PHP PDO + MySQL dengan fitur CRUD, autentikasi sesi, proteksi SQLi/XSS, dan endpoint RESTful API."
+            },
+            JMP: {
+                code: "JMP",
+                name: "Junior Mobile Programmer",
+                headerClass: "bg-gradient-to-r from-violet-900 via-purple-800 to-violet-700",
+                accentBtn: "bg-violet-700 text-white shadow-sm",
+                accentInactive: "bg-white text-slate-700 hover:bg-violet-50 border border-slate-200",
+                scenarioTitle: "Aplikasi Mobile E-Attendance (Presensi & Riwayat Lokal)",
+                scenarioDesc: "Bangun aplikasi mobile responsif (Android Kotlin/Java atau Flutter/Dart) dengan navigasi antar layar (Login → Dashboard → Form Tambah → Riwayat), konsumsi REST API & parsing JSON, penyimpanan lokal (SQLite/SharedPreferences), serta debugging Logcat/DevTools.",
+                tools: [
+                    "Android Studio (Kotlin/Java) atau VS Code (Flutter/Dart)",
+                    "Emulator Android / Perangkat Fisik (USB Debugging)",
+                    "Library HTTP Client (Retrofit / Dio / package:http)",
+                    "SQLite / SharedPreferences & Logcat / DevTools"
+                ],
+                deliverables: [
+                    "Layout responsif (XML/ConstraintLayout atau Flutter Widget)",
+                    "Navigasi multi-layar dengan pengiriman parameter (Intent/Navigator)",
+                    "Penyimpanan sesi & riwayat lokal (SharedPreferences/SQLite)",
+                    "Pemantauan error & event melalui Logcat/DevTools"
+                ],
+                units: [
+                    { code: "J.620100.004.02", title: "Menggunakan struktur data & model JSON", kuk: "Class model data (fromJson/toJson) terdefinisi akurat." },
+                    { code: "J.620100.005.02", title: "Merancang & mengimplementasikan UI mobile", kuk: "Layout responsif di berbagai ukuran layar tanpa overflow." },
+                    { code: "J.620100.011.01", title: "Melakukan instalasi SDK & emulator mobile", kuk: "Android SDK/Flutter doctor sehat & emulator berjalan." },
+                    { code: "J.620100.016.01", title: "Menulis kode sesuai guidelines mobile", kuk: "Penamaan camelCase, pemisahan widget/screen & service." },
+                    { code: "J.620100.017.02", title: "Mengimplementasikan navigasi antar layar", kuk: "Intent / Navigator.push berjalan lancar membawa state." },
+                    { code: "J.620100.019.02", title: "Menggunakan library eksternal (HTTP/Storage)", kuk: "Retrofit/Dio & SharedPreferences terintegrasi dengan baik." },
+                    { code: "J.620100.020.02", title: "Mengelola penyimpanan lokal (SQLite/Prefs)", kuk: "Data sesi & riwayat tetap tersimpan saat app dibuka ulang." },
+                    { code: "J.620100.023.02", title: "Membuat dokumen kode program mobile", kuk: "Dokumentasi arsitektur folder & instruksi build APK." },
+                    { code: "J.620100.025.02", title: "Melakukan debugging Logcat / DevTools", kuk: "Mampu menangkap exception asinkron & menganalisis stack trace." }
+                ],
+                codeFile: "attendance_service.dart",
+                codeSubtitle: "Contoh layanan Flutter/Dart untuk konsumsi REST API JSON, penyimpanan lokal, dan logging.",
+                codeContent: `import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+/// Model data presensi harian
+class AttendanceRecord {
+  final String status;
+  final String note;
+  final String timestamp;
+
+  AttendanceRecord({required this.status, required this.note, required this.timestamp});
+
+  factory AttendanceRecord.fromJson(Map<String, dynamic> json) {
+    return AttendanceRecord(
+      status: json['status'] ?? 'Hadir',
+      note: json['note'] ?? '-',
+      timestamp: json['timestamp'] ?? '',
+    );
+  }
+}
+
+/// Mengambil daftar riwayat presensi dari REST API
+Future<List<AttendanceRecord>> fetchHistory(String apiUrl) async {
+  try {
+    final response = await http.get(Uri.parse(apiUrl));
+    if (response.statusCode == 200) {
+      final List<dynamic> decoded = jsonDecode(response.body);
+      return decoded.map((item) => AttendanceRecord.fromJson(item)).toList();
+    } else {
+      throw Exception('Gagal memuat data: HTTP \${response.statusCode}');
+    }
+  } catch (e) {
+    debugPrint('[ERROR] fetchHistory: \$e');
+    rethrow;
+  }
+}`,
+                bestPractices: [
+                    "Selalu gunakan try/catch pada operasi asinkron (Future/async-await) dan HTTP request.",
+                    "Tangani nilai null dengan null-safety (??, ?.) agar mencegah NullPointerException.",
+                    "Gunakan debugPrint() / Log.d() yang terstruktur untuk memudahkan inspeksi di Logcat.",
+                    "Pisahkan UI Screen dari layer Service API dan Model data."
+                ],
+                bugs: [
+                    {
+                        id: "JMP-1", title: "Bug 1: Null Safety Crash",
+                        snippet: "String? userName = null;\nprint(userName!.length); // Crash saat runtime",
+                        correctType: "Runtime Error",
+                        keywords: ["??", "?.length", "if"],
+                        explanation: "Gunakan null-aware operator (userName?.length ?? 0) bukan force unwrap (!)."
+                    },
+                    {
+                        id: "JMP-2", title: "Bug 2: Missing await pada Future",
+                        snippet: "Future<void> loadData() async {\n    final res = http.get(Uri.parse(url));\n    print(res.statusCode);\n}",
+                        correctType: "Syntax Error",
+                        keywords: ["await"],
+                        explanation: "Tambahkan kata kunci 'await' sebelum http.get(...) agar res bertipe Response, bukan Future."
+                    },
+                    {
+                        id: "JMP-3", title: "Bug 3: Key JSON Salah (Logic)",
+                        snippet: "// JSON: {\"full_name\": \"Budi\"}\nfinal nama = json['fullname'] ?? 'Anonim';",
+                        correctType: "Logic Error",
+                        keywords: ["full_name"],
+                        explanation: "Key JSON menggunakan underscore: json['full_name'], bukan 'fullname'."
+                    }
+                ],
+                readmeDefaultTitle: "Aplikasi Mobile E-Attendance (Presensi)",
+                readmeDefaultDesc: "Aplikasi mobile lintas platform dengan navigasi multi-layar, penyimpanan lokal SharedPreferences/SQLite, konsumsi REST API JSON, dan pemantauan Logcat."
+            }
+        };
+
+        // ============================================================
+        // 2. STATE APLIKASI & PERSISTENSI LOCALSTORAGE
+        // ============================================================
+        const STORAGE_KEY = "bnsp_multiskema_state_v1";
+
+        let state = {
+            activeScheme: "JWP",
+            activeTab: "ringkasan",
+            asesiNama: "",
+            asesiNim: "",
+            unitChecks: { JWP: {}, JWD: {}, JMP: {} },
+            rubric: { JWP: {}, JWD: {}, JMP: {} },
+            rubricNotes: { JWP: {}, JWD: {}, JMP: {} },
+            debugAnswers: { JWP: {}, JWD: {}, JMP: {} }
+        };
+
+        // Data sementara Sandbox
+        let jwpData = [
+            { nisn: "0012345678", nama: "Ahmad Fauzi", kelas: "XII RPL 1", spp: 250000, seragam: 150000, buku: 100000, infak: 50000, tagihan: 500000 },
+            { nisn: "0012345679", nama: "Siti Aminah", kelas: "XII RPL 1", spp: 250000, seragam: 0, buku: 100000, infak: 25000, tagihan: 500000 }
+        ];
+        let jwdDb = [
+            { id: 1, nama: "Laptop Dev Pro 14", kategori: "Hardware", harga: 8500000, stok: 5 },
+            { id: 2, nama: "Buku Panduan REST API", kategori: "Buku", harga: 95000, stok: 18 },
+            { id: 3, nama: "Mouse Ergonomis", kategori: "Aksesoris", harga: 150000, stok: 12 }
+        ];
+        let jwdNextId = 4;
+        let jmpUser = "Budi Santoso";
+        let jmpHistory = [
+            { status: "Hadir", note: "Kantor Pusat - GPS Valid", time: "2026-12-24 08:02:11" }
+        ];
+
+        // Timer
+        let timerSeconds = 150 * 60;
+        let timerInterval = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn("Gagal memuat localStorage:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Gagal menyimpan localStorage:", e);
+            }
+        }
+
+        function formatRupiah(num) {
+            return "Rp " + Number(num || 0).toLocaleString("id-ID");
+        }
+
+        function showToast(msg, type = "success") {
+            const c = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const color = type === "success" ? "bg-emerald-600" : type === "error" ? "bg-rose-600" : "bg-slate-800";
+            el.className = `${color} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold pointer-events-auto fade-in`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                el.style.transition = "opacity 0.3s";
+                setTimeout(() => el.remove(), 300);
+            }, 2400);
+        }
+
+        function copyText(text, msg = "Berhasil disalin ke clipboard!") {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast(msg, "success");
+            } catch (e) {
+                showToast("Gagal menyalin teks.", "error");
+            }
+            document.body.removeChild(ta);
+        }
+
+        // ============================================================
+        // 3. IDENTITAS & TIMER
+        // ============================================================
+        function saveIdentity() {
+            state.asesiNama = document.getElementById("input-asesi-nama").value;
+            state.asesiNim = document.getElementById("input-asesi-nim").value;
+            saveState();
+            const rmAuthor = document.getElementById("rm-author");
+            if (rmAuthor && state.asesiNama) {
+                rmAuthor.value = state.asesiNama;
+                renderReadmePreview();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const h = String(Math.floor(timerSeconds / 3600)).padStart(2, "0");
+            const m = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, "0");
+            const s = String(timerSeconds % 60).padStart(2, "0");
+            document.getElementById("timer-display").textContent = `${h}:${m}:${s}`;
+        }
+
+        function changeTimerDuration() {
+            pauseTimer();
+            const mins = Number(document.getElementById("timer-duration").value) || 150;
+            timerSeconds = mins * 60;
+            updateTimerDisplay();
+            showToast(`Durasi timer diatur ke ${mins} menit.`, "info");
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+            document.getElementById("btn-timer-start").classList.add("hidden");
+            document.getElementById("btn-timer-pause").classList.remove("hidden");
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    showToast("Waktu ujian telah habis!", "error");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById("btn-timer-pause").classList.add("hidden");
+            document.getElementById("btn-timer-start").classList.remove("hidden");
+        }
+
+        function resetTimer() {
+            changeTimerDuration();
+        }
+
+        // ============================================================
+        // 4. SWITCH SKEMA & NAVIGASI TAB
+        // ============================================================
+        function switchScheme(code) {
+            state.activeScheme = code;
+            saveState();
+            renderAll();
+            showToast(`Skema aktif: ${SCHEMES[code].name} (${code})`, "info");
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            saveState();
+            const tabs = ["ringkasan", "sandbox", "kode", "debug", "readme", "rubrik"];
+            const sc = SCHEMES[state.activeScheme];
+
+            tabs.forEach(t => {
+                const panel = document.getElementById(`tab-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabId) {
+                    panel.classList.remove("hidden");
+                    btn.className = `shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer ${sc.accentBtn} ${t === 'rubrik' ? 'ml-auto' : ''}`;
+                } else {
+                    panel.classList.add("hidden");
+                    btn.className = `shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer ${sc.accentInactive} ${t === 'rubrik' ? 'ml-auto' : ''}`;
+                }
+            });
+            lucide.createIcons();
+        }
+
+        // ============================================================
+        // 5. RENDER SEMUA KOMPONEN SESUAI SKEMA AKTIF
+        // ============================================================
+        function renderAll() {
+            const sc = SCHEMES[state.activeScheme];
+
+            // Header warna & switcher
+            document.getElementById("app-header").className = `${sc.headerClass} text-white shadow-lg sticky top-0 z-40 transition-colors duration-300`;
+            document.getElementById("header-scheme-badge").textContent = sc.name;
+
+            ["JWP", "JWD", "JMP"].forEach(k => {
+                const b = document.getElementById(`scheme-btn-${k}`);
+                if (k === state.activeScheme) {
+                    const txtColor = k === "JWP" ? "text-blue-800" : k === "JWD" ? "text-emerald-800" : "text-violet-800";
+                    b.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white ${txtColor} shadow cursor-pointer`;
+                } else {
+                    b.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-white/85 hover:bg-white/10 cursor-pointer";
+                }
+            });
+
+            // Identitas
+            document.getElementById("input-asesi-nama").value = state.asesiNama;
+            document.getElementById("input-asesi-nim").value = state.asesiNim;
+
+            // Render Tab Aktif & Konten Tiap Modul
+            renderRingkasan();
+            renderSandboxVisibility();
+            renderKodeReferensi();
+            renderDebugLab();
+            renderReadmeDefaults();
+            renderRubric();
+            updateProgressBar();
+            switchTab(state.activeTab);
+            lucide.createIcons();
+        }
+
+        function updateProgressBar() {
+            const sc = SCHEMES[state.activeScheme];
+            const checks = state.unitChecks[state.activeScheme] || {};
+            const done = sc.units.filter(u => checks[u.code]).length;
+            const total = sc.units.length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            document.getElementById("progress-text").textContent = `${done}/${total}`;
+            document.getElementById("progress-percent").textContent = `${pct}%`;
+            document.getElementById("progress-bar").style.width = `${pct}%`;
+        }
+
+        function renderRingkasan() {
+            const sc = SCHEMES[state.activeScheme];
+            document.getElementById("ringkasan-banner").innerHTML = `
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-900 text-white mb-2">${sc.code} • ${sc.units.length} Unit Kompetensi</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${sc.scenarioTitle}</h2>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${sc.scenarioDesc}</p>
+            `;
+            document.getElementById("ringkasan-tools").innerHTML = sc.tools.map(t => `<li>${t}</li>`).join("");
+            document.getElementById("ringkasan-deliverables").innerHTML = sc.deliverables.map(d => `<li>${d}</li>`).join("");
+
+            const checks = state.unitChecks[state.activeScheme] || {};
+            document.getElementById("ringkasan-units-list").innerHTML = sc.units.map(u => {
+                const isChecked = !!checks[u.code];
+                return `
+                <label class="flex items-start gap-3 p-3.5 rounded-xl border ${isChecked ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} hover:border-slate-400 transition cursor-pointer">
+                    <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleUnitCheck('${u.code}', this.checked)" class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-600">
+                    <div>
+                        <div class="text-xs font-mono font-bold text-slate-500">${u.code}</div>
+                        <div class="text-sm font-semibold text-slate-900">${u.title}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${u.kuk}</div>
+                    </div>
+                </label>`;
+            }).join("");
+        }
+
+        function toggleUnitCheck(code, checked) {
+            if (!state.unitChecks[state.activeScheme]) state.unitChecks[state.activeScheme] = {};
+            state.unitChecks[state.activeScheme][code] = checked;
+            saveState();
+            renderRingkasan();
+            updateProgressBar();
+        }
+
+        // ============================================================
+        // 6. SANDBOX JWP, JWD, JMP
+        // ============================================================
+        function renderSandboxVisibility() {
+            ["JWP", "JWD", "JMP"].forEach(k => {
+                document.getElementById(`sandbox-${k}`).classList.toggle("hidden", k !== state.activeScheme);
+            });
+            if (state.activeScheme === "JWP") jwpRender();
+            if (state.activeScheme === "JWD") { jwdRenderDb(); jwdUpdatePayloadTemplate(); }
+            if (state.activeScheme === "JMP") { jmpRenderHistory(); }
+        }
+
+        // JWP SPP Sandbox
+        function jwpRender() {
+            const filter = document.getElementById("jwp-filter").value;
+            let tSpp = 0, tLain = 0, tInfak = 0, tTunggakan = 0;
+            const tbody = document.getElementById("jwp-table-body");
+            tbody.innerHTML = "";
+
+            jwpData.forEach(s => {
+                const bayarWajib = s.spp + s.seragam + s.buku;
+                const sisa = Math.max(0, s.tagihan - bayarWajib);
+                const status = sisa === 0 ? "LUNAS" : "TUNGGAKAN";
+                tSpp += s.spp;
+                tLain += s.seragam + s.buku;
+                tInfak += s.infak;
+                tTunggakan += sisa;
+
+                if (filter !== "ALL" && status !== filter) return;
+                const badge = status === "LUNAS"
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">LUNAS</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">TUNGGAKAN</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-mono text-xs">${s.nisn}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-900">${s.nama}</td>
+                        <td class="px-4 py-3 text-slate-600">${s.kelas}</td>
+                        <td class="px-4 py-3 text-right font-medium">${formatRupiah(bayarWajib)}</td>
+                        <td class="px-4 py-3 text-right text-emerald-700">${formatRupiah(s.infak)}</td>
+                        <td class="px-4 py-3 text-right font-semibold ${sisa > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatRupiah(sisa)}</td>
+                        <td class="px-4 py-3 text-center">${badge}</td>
+                    </tr>`;
+            });
+            document.getElementById("jwp-sum-spp").textContent = formatRupiah(tSpp);
+            document.getElementById("jwp-sum-lain").textContent = formatRupiah(tLain);
+            document.getElementById("jwp-sum-infak").textContent = formatRupiah(tInfak);
+            document.getElementById("jwp-sum-tunggakan").textContent = formatRupiah(tTunggakan);
+        }
+
+        function jwpAddTransaction(e) {
+            e.preventDefault();
+            jwpData.push({
+                nisn: document.getElementById("jwp-nisn").value.trim(),
+                nama: document.getElementById("jwp-nama").value.trim(),
+                kelas: document.getElementById("jwp-kelas").value,
+                tagihan: Number(document.getElementById("jwp-tagihan").value) || 0,
+                spp: Number(document.getElementById("jwp-spp").value) || 0,
+                seragam: Number(document.getElementById("jwp-seragam").value) || 0,
+                buku: Number(document.getElementById("jwp-buku").value) || 0,
+                infak: Number(document.getElementById("jwp-infak").value) || 0
+            });
+            e.target.reset();
+            document.getElementById("jwp-tagihan").value = 500000;
+            jwpRender();
+            showToast("Transaksi SPP ditambahkan!", "success");
+        }
+
+        // JWD REST API Sandbox
+        function jwdRenderDb() {
+            const tbody = document.getElementById("jwd-db-table");
+            document.getElementById("jwd-row-count").textContent = `${jwdDb.length} record`;
+            tbody.innerHTML = jwdDb.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-mono text-xs text-slate-500">#${r.id}</td>
+                    <td class="px-4 py-2.5 font-semibold text-slate-900">${r.nama}</td>
+                    <td class="px-4 py-2.5 text-slate-600 text-xs">${r.kategori}</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-xs">${formatRupiah(r.harga)}</td>
+                    <td class="px-4 py-2.5 text-center font-bold text-xs">${r.stok}</td>
+                    <td class="px-4 py-2.5 text-center">
+                        <button onclick="jwdQuickDelete(${r.id})" class="text-rose-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
+                    </td>
+                </tr>`).join("");
+        }
+
+        function jwdUpdatePayloadTemplate() {
+            const m = document.getElementById("jwd-method").value;
+            const bodyEl = document.getElementById("jwd-body");
+            if (m === "POST") {
+                bodyEl.value = JSON.stringify({ nama: "Monitor IPS 24\"", kategori: "Hardware", harga: 1750000, stok: 8 }, null, 2);
+            } else if (m === "PUT") {
+                bodyEl.value = JSON.stringify({ id: 1, nama: "Laptop Dev Pro 14 (Upgraded)", harga: 9200000, stok: 4 }, null, 2);
+            } else if (m === "DELETE") {
+                bodyEl.value = JSON.stringify({ id: 1 }, null, 2);
+            } else {
+                bodyEl.value = "{}";
+            }
+        }
+
+        function jwdSetResponse(code, label, obj) {
+            const badge = document.getElementById("jwd-status-badge");
+            const color = code >= 200 && code < 300 ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300";
+            badge.className = `px-2 py-0.5 rounded font-bold ${color}`;
+            badge.textContent = `HTTP ${code} ${label}`;
+            document.getElementById("jwd-response-output").textContent = JSON.stringify(obj, null, 2);
+        }
+
+        function jwdSendRequest() {
+            const auth = document.getElementById("jwd-auth-toggle").checked;
+            if (!auth) {
+                jwdSetResponse(401, "Unauthorized", { status: "error", message: "Bearer Token tidak ditemukan atau tidak valid." });
+                return;
+            }
+            const method = document.getElementById("jwd-method").value;
+            let payload = {};
+            try { payload = JSON.parse(document.getElementById("jwd-body").value || "{}"); }
+            catch (e) {
+                jwdSetResponse(400, "Bad Request", { status: "error", message: "Format JSON Request Body tidak valid." });
+                return;
+            }
+
+            if (method === "GET") {
+                jwdSetResponse(200, "OK", { status: "success", count: jwdDb.length, data: jwdDb });
+            } else if (method === "POST") {
+                if (!payload.nama || payload.harga === undefined) {
+                    jwdSetResponse(400, "Bad Request", { status: "error", message: "Field 'nama' dan 'harga' wajib diisi." });
+                    return;
+                }
+                const newItem = { id: jwdNextId++, nama: payload.nama, kategori: payload.kategori || "Umum", harga: Number(payload.harga), stok: Number(payload.stok || 0) };
+                jwdDb.push(newItem);
+                jwdRenderDb();
+                jwdSetResponse(201, "Created", { status: "created", data: newItem });
+                showToast("POST /api/v1/produk → 201 Created");
+            } else if (method === "PUT") {
+                const idx = jwdDb.findIndex(r => r.id === Number(payload.id));
+                if (idx === -1) {
+                    jwdSetResponse(400, "Not Found", { status: "error", message: `Produk dengan ID ${payload.id} tidak ditemukan.` });
+                    return;
+                }
+                jwdDb[idx] = { ...jwdDb[idx], ...payload };
+                jwdRenderDb();
+                jwdSetResponse(200, "OK", { status: "updated", data: jwdDb[idx] });
+                showToast("PUT /api/v1/produk → 200 OK");
+            } else if (method === "DELETE") {
+                const before = jwdDb.length;
+                jwdDb = jwdDb.filter(r => r.id !== Number(payload.id));
+                if (jwdDb.length === before) {
+                    jwdSetResponse(400, "Not Found", { status: "error", message: "ID tidak ditemukan untuk dihapus." });
+                    return;
+                }
+                jwdRenderDb();
+                jwdSetResponse(200, "OK", { status: "deleted", deleted_id: payload.id });
+                showToast("DELETE /api/v1/produk → 200 OK");
+            }
+        }
+
+        function jwdQuickDelete(id) {
+            jwdDb = jwdDb.filter(r => r.id !== id);
+            jwdRenderDb();
+            jwdSetResponse(200, "OK", { status: "deleted", deleted_id: id });
+        }
+
+        // JMP Smartphone + Logcat Sandbox
+        function jmpLog(level, msg) {
+            const box = document.getElementById("jmp-logcat");
+            const time = new Date().toTimeString().slice(0, 8);
+            const color = level === "INFO" ? "text-emerald-400" : level === "WARN" ? "text-amber-400" : "text-sky-400";
+            const line = document.createElement("div");
+            line.innerHTML = `<span class="text-slate-500">${time}</span> <span class="${color} font-bold">[${level}]</span> ${msg}`;
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function jmpClearLog() {
+            document.getElementById("jmp-logcat").innerHTML = "";
+            jmpLog("DEBUG", "Logcat dibersihkan.");
+        }
+
+        function jmpNavigate(screen) {
+            ["login", "dashboard", "form", "history"].forEach(s => {
+                document.getElementById(`jmp-screen-${s}`).classList.toggle("hidden", s !== screen);
+            });
+            document.getElementById("jmp-screen-indicator").textContent = screen.toUpperCase();
+            jmpLog("NAV", `Navigator.pushNamed('/${screen}')`);
+            if (screen === "history") jmpRenderHistory();
+        }
+
+        function jmpDoLogin() {
+            jmpUser = document.getElementById("jmp-login-user").value.trim() || "Pengguna";
+            document.getElementById("jmp-dash-user").textContent = jmpUser;
+            jmpLog("INFO", `SharedPreferences.setString('user', '${jmpUser}')`);
+            jmpNavigate("dashboard");
+        }
+
+        function jmpLogout() {
+            jmpLog("WARN", "Session dihapus. Kembali ke layar Login.");
+            jmpNavigate("login");
+        }
+
+        function jmpSubmitAttendance() {
+            const status = document.getElementById("jmp-form-status").value;
+            const note = document.getElementById("jmp-form-note").value.trim() || "-";
+            const time = new Date().toISOString().replace("T", " ").slice(0, 19);
+            jmpHistory.unshift({ status, note, time });
+            document.getElementById("jmp-form-note").value = "";
+            jmpLog("INFO", `SQLite INSERT presensi: {status: '${status}', note: '${note}'}`);
+            jmpRenderHistory();
+            jmpNavigate("history");
+            showToast("Presensi tersimpan ke SQLite lokal!");
+        }
+
+        function jmpRenderHistory() {
+            const hadir = jmpHistory.filter(i => i.status === "Hadir").length;
+            const izin = jmpHistory.filter(i => i.status !== "Hadir").length;
+            document.getElementById("jmp-count-hadir").textContent = hadir;
+            document.getElementById("jmp-count-izin").textContent = izin;
+            document.getElementById("jmp-history-list").innerHTML = jmpHistory.map(i => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                    <div class="flex justify-between items-center mb-0.5">
+                        <span class="font-bold ${i.status === 'Hadir' ? 'text-emerald-700' : 'text-amber-700'}">${i.status}</span>
+                        <span class="text-[10px] font-mono text-slate-400">${i.time}</span>
+                    </div>
+                    <p class="text-slate-600">${i.note}</p>
+                </div>`).join("");
+        }
+
+        // ============================================================
+        // 7. REFERENSI KODE, DEBUG LAB, README, RUBRIK
+        // ============================================================
+        function renderKodeReferensi() {
+            const sc = SCHEMES[state.activeScheme];
+            document.getElementById("kode-subtitle").textContent = sc.codeSubtitle;
+            document.getElementById("kode-filename").textContent = sc.codeFile;
+            document.getElementById("kode-content").textContent = sc.codeContent;
+            document.getElementById("kode-best-practices").innerHTML = sc.bestPractices.map(p => `<li>${p}</li>`).join("");
+        }
+
+        function copyReferenceCode() {
+            copyText(SCHEMES[state.activeScheme].codeContent, "Kode referensi berhasil disalin!");
+        }
+
+        // Lab Debugging (3 bug unik per skema)
+        function renderDebugLab() {
+            const sc = SCHEMES[state.activeScheme];
+            document.getElementById("debug-subtitle").textContent = `Temukan & perbaiki 3 skenario bug pada skema ${sc.name} (${sc.code}).`;
+            const saved = state.debugAnswers[state.activeScheme] || {};
+
+            document.getElementById("debug-scenarios-container").innerHTML = sc.bugs.map((b, i) => {
+                const ans = saved[b.id] || { type: "", fix: "" };
+                return `
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                    <div class="bg-slate-800 px-4 py-2 flex items-center justify-between text-xs">
+                        <span class="font-bold text-rose-300 font-mono">${b.title}</span>
+                        <span id="dbg-status-${i}" class="px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold">Belum dicek</span>
+                    </div>
+                    <pre class="p-3.5 bg-slate-900 text-rose-200 font-mono text-xs overflow-x-auto"><code>${b.snippet.replace(/</g, "&lt;")}</code></pre>
+                    <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50/70">
+                        <select id="dbg-type-${i}" onchange="saveDebugInput('${b.id}', ${i})" class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-lg bg-white">
+                            <option value="">-- Pilih Jenis Kesalahan --</option>
+                            <option value="Syntax Error" ${ans.type === 'Syntax Error' ? 'selected' : ''}>Syntax Error</option>
+                            <option value="Runtime Error" ${ans.type === 'Runtime Error' ? 'selected' : ''}>Runtime Error</option>
+                            <option value="Logic Error" ${ans.type === 'Logic Error' ? 'selected' : ''}>Logic Error</option>
+                            <option value="Security Flaw" ${ans.type === 'Security Flaw' ? 'selected' : ''}>Security Flaw</option>
+                        </select>
+                        <input id="dbg-fix-${i}" type="text" value="${(ans.fix || '').replace(/"/g, '&quot;')}" oninput="saveDebugInput('${b.id}', ${i})" placeholder="Ketik perbaikan kode / solusi..." class="md:col-span-2 px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white">
+                    </div>
+                    <div id="dbg-key-${i}" class="hidden px-4 py-2.5 bg-emerald-50 border-t border-emerald-200 text-xs text-emerald-900">
+                        <strong>Kunci Jawaban (${b.correctType}):</strong> ${b.explanation}
+                    </div>
+                </div>`;
+            }).join("");
+            document.getElementById("debug-score-badge").textContent = "0 / 3";
+        }
+
+        function saveDebugInput(bugId, i) {
+            if (!state.debugAnswers[state.activeScheme]) state.debugAnswers[state.activeScheme] = {};
+            state.debugAnswers[state.activeScheme][bugId] = {
+                type: document.getElementById(`dbg-type-${i}`).value,
+                fix: document.getElementById(`dbg-fix-${i}`).value
+            };
+            saveState();
+        }
+
+        function checkDebugAnswers() {
+            const sc = SCHEMES[state.activeScheme];
+            let score = 0;
+            sc.bugs.forEach((b, i) => {
+                const t = document.getElementById(`dbg-type-${i}`).value;
+                const f = document.getElementById(`dbg-fix-${i}`).value.toLowerCase();
+                const typeOk = t === b.correctType;
+                const fixOk = b.keywords.some(kw => f.includes(kw.toLowerCase()));
+                const ok = typeOk && fixOk;
+                if (ok) score++;
+
+                const badge = document.getElementById(`dbg-status-${i}`);
+                badge.className = ok ? "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold" : "px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold";
+                badge.textContent = ok ? "✓ Benar" : "✗ Perlu dicek";
+            });
+            document.getElementById("debug-score-badge").textContent = `${score} / 3`;
+            showToast(`Skor Debugging ${sc.code}: ${score} / 3`, score === 3 ? "success" : "info");
+        }
+
+        function toggleDebugKeys() {
+            const sc = SCHEMES[state.activeScheme];
+            sc.bugs.forEach((_, i) => {
+                document.getElementById(`dbg-key-${i}`).classList.toggle("hidden");
+            });
+        }
+
+        // Generator README.md
+        function renderReadmeDefaults() {
+            const sc = SCHEMES[state.activeScheme];
+            document.getElementById("rm-title").value = sc.readmeDefaultTitle;
+            document.getElementById("rm-desc").value = sc.readmeDefaultDesc;
+            document.getElementById("rm-author").value = state.asesiNama || "Nama Asesi";
+            renderReadmePreview();
+        }
+
+        function getReadmeText() {
+            const sc = SCHEMES[state.activeScheme];
+            const title = document.getElementById("rm-title").value || sc.readmeDefaultTitle;
+            const desc = document.getElementById("rm-desc").value || sc.readmeDefaultDesc;
+            const author = document.getElementById("rm-author").value || "Asesi BNSP";
+            return `# ${title}\n\n**Skema Sertifikasi:** ${sc.name} (${sc.code})\n**Disusun oleh:** ${author}\n\n## Deskripsi Proyek\n${desc}\n\n## Teknologi & Tools\n${sc.tools.map(t => `- ${t}`).join("\n")}\n\n## Target Luaran (Deliverables)\n${sc.deliverables.map(d => `- ${d}`).join("\n")}\n\n## File Utama\n- \`${sc.codeFile}\` — Implementasi modul utama sesuai standar best practices.\n- \`README.md\` — Dokumentasi teknis proyek.\n`;
+        }
+
+        function renderReadmePreview() {
+            document.getElementById("rm-preview").textContent = getReadmeText();
+        }
+
+        function copyReadme() {
+            copyText(getReadmeText(), "README.md berhasil disalin!");
+        }
+
+        function downloadReadme() {
+            const blob = new Blob([getReadmeText()], { type: "text/markdown;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "README.md";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("File README.md diunduh!", "success");
+        }
+
+        // Rubrik Penilaian Asesor
+        function renderRubric() {
+            const sc = SCHEMES[state.activeScheme];
+            document.getElementById("rubric-subtitle").textContent = `Ceklis evaluasi ${sc.units.length} Unit Kompetensi untuk skema ${sc.name} (${sc.code}).`;
+            const marks = state.rubric[state.activeScheme] || {};
+            const notes = state.rubricNotes[state.activeScheme] || {};
+
+            document.getElementById("rubric-tbody").innerHTML = sc.units.map((u, idx) => {
+                const val = marks[u.code] || "";
+                const note = notes[u.code] || "";
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-center font-medium text-slate-500">${idx + 1}</td>
+                    <td class="px-4 py-3 font-mono text-xs font-bold text-slate-700">${u.code}</td>
+                    <td class="px-4 py-3">
+                        <div class="font-semibold text-slate-900">${u.title}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${u.kuk}</div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <input type="text" value="${note.replace(/"/g, '&quot;')}" oninput="setRubricNote('${u.code}', this.value)" placeholder="Catatan asesor..." class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+                            <button onclick="setRubricMark('${u.code}', 'K')" class="px-3.5 py-1.5 text-xs font-bold cursor-pointer transition ${val === 'K' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-emerald-50'}">K</button>
+                            <button onclick="setRubricMark('${u.code}', 'BK')" class="px-3.5 py-1.5 text-xs font-bold border-l border-slate-200 cursor-pointer transition ${val === 'BK' ? 'bg-rose-600 text-white' : 'bg-white text-slate-600 hover:bg-rose-50'}">BK</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join("");
+            updateRubricSummary();
+        }
+
+        function setRubricMark(code, status) {
+            if (!state.rubric[state.activeScheme]) state.rubric[state.activeScheme] = {};
+            state.rubric[state.activeScheme][code] = status;
+            saveState();
+            renderRubric();
+        }
+
+        function setRubricNote(code, text) {
+            if (!state.rubricNotes[state.activeScheme]) state.rubricNotes[state.activeScheme] = {};
+            state.rubricNotes[state.activeScheme][code] = text;
+            saveState();
+        }
+
+        function updateRubricSummary() {
+            const sc = SCHEMES[state.activeScheme];
+            const marks = state.rubric[state.activeScheme] || {};
+            const total = sc.units.length;
+            const kCount = sc.units.filter(u => marks[u.code] === "K").length;
+            const bkCount = sc.units.filter(u => marks[u.code] === "BK").length;
+            const rated = kCount + bkCount;
+            const pct = total ? Math.round((kCount / total) * 100) : 0;
+
+            const card = document.getElementById("rubric-summary-card");
+            const statusEl = document.getElementById("rubric-final-status");
+            document.getElementById("rubric-score-text").textContent = `${pct}% • ${rated}/${total} dinilai`;
+
+            if (rated < total) {
+                card.className = "px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-center min-w-[190px]";
+                statusEl.className = "text-base font-extrabold text-slate-700";
+                statusEl.textContent = "BELUM LENGKAP";
+            } else if (bkCount === 0) {
+                card.className = "px-4 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-center min-w-[190px]";
+                statusEl.className = "text-base font-extrabold text-emerald-700";
+                statusEl.textContent = "KOMPETEN";
+            } else {
+                card.className = "px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-center min-w-[190px]";
+                statusEl.className = "text-base font-extrabold text-rose-700";
+                statusEl.textContent = "BELUM KOMPETEN";
+            }
+        }
+
+        function printReport() {
+            const sc = SCHEMES[state.activeScheme];
+            document.getElementById("print-scheme-name").textContent = `${sc.name} (${sc.code})`;
+            document.getElementById("print-asesi-nama").textContent = state.asesiNama || "-";
+            document.getElementById("print-asesi-nim").textContent = state.asesiNim || "-";
+            window.print();
+        }
+
+        // Modal Reset LocalStorage
+        function confirmResetAll() {
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+        function executeResetAll() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        // ============================================================
+        // 8. INISIALISASI SAAT HALAMAN DIMUAT
+        // ============================================================
+        window.onload = function () {
+            loadState();
+            updateTimerDisplay();
+            jmpLog("INFO", "E-Attendance Mobile Simulator siap dijalankan.");
+            renderAll();
+        };
+    </script>
+</body>
+</html>
